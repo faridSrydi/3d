@@ -1082,8 +1082,8 @@ ukur([-15,25,11], [15,25,11], [0,1,0], '30 cm');
 ukur([18,23.5,-6], [18,23.5,11], [0,1,0], '17 cm');
 
 // Kontrol kamera orbit
-const target = new THREE.Vector3(0, 2, 2);
-let theta = 0.5, phi = 1.4, jarak = 118, tujuan = null;
+const target = new THREE.Vector3(0, -8, 2);
+let theta = 0.5, phi = 1.4, jarak = 142, tujuan = null;
 const pointers = new Map();
 let gerak = 0, cubit = 0;
 const el = renderer.domElement;
@@ -1162,7 +1162,7 @@ function setPutar(v){
 }
 pilih.onchange = () => {
   const [t, p] = pilih.value.split(',').map(Number);
-  if (!detail) fokusTarget = {pos: new THREE.Vector3(0,2,2), d: jarak};
+  if (!detail) fokusTarget = {pos: new THREE.Vector3(0,-8,2), d: jarak};
   // putar lewat jalur terpendek
   tujuan = {t: theta + Math.atan2(Math.sin(t-theta), Math.cos(t-theta)), p};
   setPutar(false);
@@ -1205,7 +1205,7 @@ document.getElementById('dalam').onclick = function(){
   namai(document.getElementById('ukuran'), detail ? 'Tampilkan ukuran' : 'Sembunyikan ukuran');
   if (detail) { pilihFokus.selectedIndex = 0; pilihFokus.value = pilihFokus.options[0].value; arahkan(); }
   else {
-    fokusTarget = {pos: new THREE.Vector3(0,2,2), d: 118};
+    fokusTarget = {pos: new THREE.Vector3(0,-8,2), d: 142};
     tujuan = {t: theta + Math.atan2(Math.sin(0.5-theta), Math.cos(0.5-theta)), p: 1.4};
   }
 };
@@ -1276,7 +1276,7 @@ function tutupWiring(){
   wiringAktif = null; redupkan(null);
   tampilPintuKabel(!detail); dim.visible = ukuranTampil;
   daftar.hidden = true; tombolLihat.textContent = 'Lihat wiring';
-  fokusTarget = detail ? {pos:new THREE.Vector3(0,1,-2), d:75} : {pos:new THREE.Vector3(0,2,2), d:118};
+  fokusTarget = detail ? {pos:new THREE.Vector3(0,1,-2), d:75} : {pos:new THREE.Vector3(0,-8,2), d:142};
 }
 function bukaKartu(id){
   tutupWiring();
@@ -1408,6 +1408,65 @@ const botol = [['NUTRISI A',0xd99a00,-24],['NUTRISI B',0x2e9e4f,-12],['pH DOWN',
   return b;
 });
 
+// ---------- Penyangga box (tampil di semua mode) ----------
+const rangka = new THREE.Group(); scene.add(rangka);
+const besi = bahan(0x5d676d), pasang = (w,h,d,x,y,z) => taruh(new THREE.BoxGeometry(w,h,d), besi, x,y,z, rangka);
+[-10,10].forEach(x => {
+  pasang(2,62,2, x,-21.5,-7.2);                 // tiang di belakang box
+  pasang(5,1.2,20, x,-52,-2);                   // kaki
+});
+[-12,6,-34].forEach(y => pasang(22,2,1.2, 0,y,-6.8));
+pasang(24,1,11, 0,-18,-1);                      // dudukan bawah box
+pasang(1,1,9.5, 9,-24,-2.5); pasang(1,11,1, 9,-29,-6.8); // lengan penahan flow sensor
+// ---------- Petani ----------
+function buatPetani(baju){
+  const p = new THREE.Group(); hidro.add(p);
+  const kulit = bahan(0xc68a5e), celana = bahan(0x2f4052), kain = bahan(baju);
+  const sendi = (induk,x,y,z) => { const g = new THREE.Group(); g.position.set(x,y,z); induk.add(g); return g; };
+  const kaki = [-4,4].map(x => { const g = sendi(p,x,36,0); tabung(2.8,34,celana, 0,-17,0,g); taruh(new THREE.BoxGeometry(5,4,9), bahan(0x222222), 0,-34,2,g); return g; });
+  const badan = sendi(p,0,36,0);
+  tabung(7,24,kain, 0,12,0,badan);
+  taruh(new THREE.SphereGeometry(6,20,16), kulit, 0,31,0,badan);
+  taruh(new THREE.ConeGeometry(12,6,24), bahan(0xd9b45a), 0,38,0,badan);       // caping
+  [-2.2,2.2].forEach(x => taruh(new THREE.SphereGeometry(0.7,8,6), bahan(0x111111), x,32,5.6,badan));
+  const tangan = [-9,9].map(x => { const g = sendi(badan,x,21,0); tabung(2,12,kain, 0,-6,0,g); tabung(1.6,11,kulit, 0,-17,0,g); taruh(new THREE.SphereGeometry(2.2,10,8), kulit, 0,-23,0,g); return g; });
+  const bibit = sendi(tangan[1],0,-25,2);                                         // bibit di tangan
+  tabung(2,2.5,bahan(0x222622), 0,0,0,bibit); taruh(new THREE.SphereGeometry(2.4,10,8), bahan(0x58b84a), 0,2.5,0,bibit).scale.y = 0.6;
+  return {p, kaki, badan, tangan, bibit};
+}
+// tugas: ['jalan', x, z] atau ['tanam'|'cek', detik, indeks tanaman]
+const petani = [
+  {...buatPetani(0x2e7d4f), x:135, z:48, tugas:[['jalan',120,48],['tanam',4,19],['jalan',80,48],['tanam',4,17],['jalan',40,48],['tanam',4,15],['jalan',135,48],['cek',3]]},
+  {...buatPetani(0xb5522f), x:40, z:-28, tugas:[['jalan',125,-28],['cek',5],['jalan',80,-28],['cek',4],['jalan',40,-28],['cek',3]]}
+];
+petani.forEach(o => Object.assign(o, {n:0, waktu:0}));
+function animasiTani(dt){
+  petani.forEach(o => {
+    const [jenis, a, b] = o.tugas[o.n];
+    let ayun = 0, bungkuk = 0, lengan = 0, arah, selesai = false;
+    o.waktu += dt;
+    if (jenis === 'jalan') {
+      const dx = a-o.x, dz = b-o.z, jarakSisa = Math.hypot(dx,dz), langkah = Math.min(jarakSisa, 14*dt);
+      if (jarakSisa > 0.2) { o.x += dx/jarakSisa*langkah; o.z += dz/jarakSisa*langkah; arah = Math.atan2(dx,dz); }
+      else selesai = true;
+      ayun = Math.sin(o.waktu*5)*0.5;
+    } else {
+      arah = o.z > 0 ? Math.PI : 0;                                             // menghadap pipa
+      const f = Math.sin(Math.PI*Math.min(1, o.waktu/a));
+      bungkuk = f*(jenis === 'tanam' ? 0.75 : 0.35); lengan = -f*(jenis === 'tanam' ? 1.3 : 0.5);
+      if (jenis === 'tanam' && o.waktu > a/2 && !o.ditanam) { tanaman[b].t.scale.setScalar(0.35); o.ditanam = true; }
+      selesai = o.waktu >= a;
+    }
+    o.p.position.set(o.x, -52.5 + (jenis === 'jalan' ? Math.abs(ayun) : 0), o.z);
+    if (arah !== undefined) o.p.rotation.y += Math.atan2(Math.sin(arah-o.p.rotation.y), Math.cos(arah-o.p.rotation.y))*Math.min(1, dt*8);
+    o.kaki[0].rotation.x = ayun; o.kaki[1].rotation.x = -ayun;
+    o.badan.rotation.x = bungkuk;
+    o.tangan[0].rotation.x = jenis === 'jalan' ? -ayun*0.8 : lengan*0.6;
+    o.tangan[1].rotation.x = jenis === 'jalan' ? ayun*0.8 : lengan;
+    o.bibit.visible = o.tugas.slice(o.n).some(t => t[0] === 'tanam') && !o.ditanam;
+    if (selesai) { o.n = (o.n+1) % o.tugas.length; o.waktu = 0; o.ditanam = false; }
+  });
+}
 const sim = {aktif:false, durasi:4, phMin:5.5, phMax:6.5, tdsMin:560, tdsMax:840, status:'', pompa:true, watt:0, ph:7.1, tds:420, otomatis:false, t:0};
 const ui = document.getElementById('dasbor');
 const sensor = [['ph','pH air'],['tds','TDS ppm'],['suhu','Suhu °C'],['rh','Lembap %'],['flow','Aliran L/m'],['watt','Daya W']];
@@ -1535,6 +1594,7 @@ let detikUi = 0, adaDosis = false;
 function animasiHidro(dt){
   if (!sim.aktif) return;
   sim.t += dt; detikUi += dt;
+  animasiTani(dt);
   const kini = performance.now(), jalan = botol.map(b => nyala && kini >= b.mulai && kini < b.sampai);
   aliran.forEach(a => {
     const on = a.aktif(); if (on) a.t = (a.t + dt*a.laju) % 1;
@@ -1598,7 +1658,7 @@ document.getElementById('hidro').onclick = function(){
   if (sim.aktif) { ui.offsetWidth; tampilDasbor('hp', true); if (innerWidth > 900) tampilDasbor('web', true); segarkan(); }
   setPutar(false);
   tujuan = {t: theta + Math.atan2(Math.sin(0.25-theta), Math.cos(0.25-theta)), p: sim.aktif ? 1.15 : 1.4};
-  fokusTarget = sim.aktif ? {pos:new THREE.Vector3(50,-22,10), d:260} : {pos:new THREE.Vector3(0,2,2), d:118};
+  fokusTarget = sim.aktif ? {pos:new THREE.Vector3(50,-22,10), d:260} : {pos:new THREE.Vector3(0,-8,2), d:142};
   resize();
 };
 const clock = new THREE.Clock();
