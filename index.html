@@ -107,6 +107,15 @@
     #dasbor .hp{right:auto;left:calc(50% - 106px);width:212px;height:min(500px,64%)}
   }
   @media (prefers-reduced-motion:reduce){#dasbor section{transition:none}}
+  button.ikon[hidden]{display:none}
+  #dasbor .ubah{position:absolute;z-index:6;touch-action:none}
+  #dasbor .ubah.l,#dasbor .ubah.r{top:40px;bottom:22px;width:10px;cursor:ew-resize}
+  #dasbor .ubah.l{left:0}
+  #dasbor .ubah.r{right:0}
+  #dasbor .ubah.b{left:22px;right:22px;bottom:0;height:9px;cursor:ns-resize}
+  #dasbor .ubah.rb{right:0;bottom:0;width:24px;height:24px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,#1f9a55 50%);border-radius:0 0 100% 0}
+  #dasbor .web .ubah.rb{border-radius:0 0 12px 0}
+  #dasbor .hp .ubah.rb{border-radius:0 0 24px 0}
 </style>
 </head>
 <body>
@@ -142,6 +151,7 @@
     <button id="pintu" class="ikon" title="Pintu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h12v17M4 21h16M15 12h.01"/></svg><span>Pintu</span></button>
     <button id="inspeksi" aria-pressed="false" class="ikon" title="Inspeksi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20"/></svg><span>Inspeksi</span></button>
     <button id="hidro" class="ikon" title="Hidroponik" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 12C12 7 8 5 4 5c0 5 3 7 8 7zM12 12c0-5 4-7 8-7 0 5-3 7-8 7z"/></svg><span>Hidro</span></button>
+    <button id="tani" class="ikon" title="Petani" aria-pressed="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5zM12 10a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM6 22c0-7 12-7 12 0"/></svg><span>Petani</span></button>
     <button id="menu" aria-expanded="false" class="ikon" title="Lainnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>Lainnya</span></button>
   </div>
 </nav>
@@ -1437,10 +1447,11 @@ function buatPetani(baju){
 // tugas: ['jalan', x, z] atau ['tanam'|'cek', detik, indeks tanaman]
 const petani = [
   {...buatPetani(0x2e7d4f), x:135, z:48, tugas:[['jalan',120,48],['tanam',4,19],['jalan',80,48],['tanam',4,17],['jalan',40,48],['tanam',4,15],['jalan',135,48],['cek',3]]},
-  {...buatPetani(0xb5522f), x:40, z:-28, tugas:[['jalan',125,-28],['cek',5],['jalan',80,-28],['cek',4],['jalan',40,-28],['cek',3]]}
 ];
 petani.forEach(o => Object.assign(o, {n:0, waktu:0}));
+let adaPetani = true;
 function animasiTani(dt){
+  if (!adaPetani) return;
   petani.forEach(o => {
     const [jenis, a, b] = o.tugas[o.n];
     let ayun = 0, bungkuk = 0, lengan = 0, arah, selesai = false;
@@ -1512,7 +1523,10 @@ function tab(sec, t){
   sec.querySelectorAll('[data-h]').forEach(x => x.hidden = x.dataset.h !== t);
   sec.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x.dataset.t === t));
 }
-ui.querySelectorAll('section').forEach(x => tab(x, 'home'));
+ui.querySelectorAll('section').forEach(x => {
+  tab(x, 'home');
+  ['l','r','b','rb'].forEach(u => { const g = document.createElement('b'); g.className = 'ubah '+u; g.dataset.u = u; x.appendChild(g); });
+});
 // nada peringatan tiap botol: A naik, B tiga nada naik, pH Down turun
 const nadaDosis = [[880,1320], [988,1245,1568], [1320,880,587]];
 function dosis(i, tunda=0){
@@ -1573,15 +1587,24 @@ function hentikanDosis(){ botol.forEach(b => { b.sampai = 0; (b.suara || []).for
 // desktop: geser jendela. HP: tarik bottom sheet ke bawah untuk menutup
 let seret = null;
 ui.addEventListener('pointerdown', e => {
-  if (!e.target.classList.contains('pegang')) return;
+  const u = e.target.dataset.u;
+  if (!u && !e.target.classList.contains('pegang')) return;
   const el = e.target.closest('section'), r = el.getBoundingClientRect();
-  seret = {el, dx:e.clientX-r.left, dy:e.clientY-r.top};
+  seret = {el, u, r, x:e.clientX, y:e.clientY, dx:e.clientX-r.left, dy:e.clientY-r.top};
   el.style.transition = 'none';
-  Object.assign(el.style, {width:r.width+'px', height:r.height+'px', left:r.left+'px', top:r.top+'px', right:'auto', bottom:'auto', margin:'0'});
+  Object.assign(el.style, {width:r.width+'px', height:r.height+'px', maxHeight:'none', left:r.left+'px', top:r.top+'px', right:'auto', bottom:'auto', margin:'0'});
   e.target.setPointerCapture(e.pointerId);
 });
 ui.addEventListener('pointermove', e => {
   if (!seret) return;
+  const {el, u, r, x, y} = seret;
+  if (u) {                                  // tarik tepi: horizontal, vertikal, atau keduanya
+    const batas = (v,a,b) => Math.max(a, Math.min(b, v));
+    if (u.includes('r')) el.style.width = batas(r.width + e.clientX - x, 170, innerWidth - r.left) + 'px';
+    if (u === 'l') { const w = batas(r.width - (e.clientX - x), 170, r.right); el.style.width = w+'px'; el.style.left = (r.right - w)+'px'; }
+    if (u.includes('b')) el.style.height = batas(r.height + e.clientY - y, 220, innerHeight - r.top) + 'px';
+    return;
+  }
   seret.el.style.left = Math.min(innerWidth-60, Math.max(60-seret.el.offsetWidth, e.clientX-seret.dx)) + 'px';
   seret.el.style.top = Math.min(innerHeight-40, Math.max(0, e.clientY-seret.dy)) + 'px';
 });
@@ -1645,12 +1668,18 @@ function animasiHidro(dt){
   segarkan();
 }
 Object.assign(sun.shadow.camera, {left:-150, right:150, top:100, bottom:-100, far:300}); sun.shadow.camera.updateProjectionMatrix();
+document.getElementById('tani').onclick = function(){
+  adaPetani = !adaPetani;
+  petani.forEach(o => o.p.visible = adaPetani);
+  this.setAttribute('aria-pressed', adaPetani);
+};
 let ukuranSebelum = true;
 document.getElementById('hidro').onclick = function(){
   sim.aktif = !sim.aktif;
   if (detail) document.getElementById('dalam').click();
   tutupKartu();
   this.setAttribute('aria-pressed', sim.aktif);
+  document.getElementById('tani').hidden = !sim.aktif;
   hidro.visible = sim.aktif; ui.hidden = !sim.aktif; document.body.classList.toggle('simulasi', sim.aktif);
   if (sim.aktif) { ukuranSebelum = dim.visible; dim.visible = false; if (buka) togglePintu(); if (!nyala) toggleSaklar(); }
   else { dim.visible = ukuranSebelum; hentikanDosis(); [0,1,2].forEach(i => setLampu(i,false)); }
