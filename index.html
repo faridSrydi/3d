@@ -30,6 +30,45 @@
   @media (max-width:640px){#kartu{left:auto;top:auto;bottom:74px;width:min(200px,58vw);max-height:30%}}
   button.ikon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:52px;height:48px;padding:0;border-radius:10px;font-size:10px}
   button.ikon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  /* animasi tombol */
+  nav{pointer-events:none}
+  .utama,#lainnya{pointer-events:auto}
+  #lainnya,#lainnya[hidden]{display:flex;transition:opacity .25s ease,transform .25s ease,visibility .25s}
+  #lainnya[hidden]{opacity:0;transform:translateY(14px) scale(.96);visibility:hidden}
+  #lainnya>*{transition:transform .3s cubic-bezier(.2,.8,.3,1.2),background-color .2s,color .2s,border-color .2s}
+  #lainnya[hidden]>*{transform:translateY(12px)}
+  #lainnya>:nth-child(2){transition-delay:.04s,0s,0s,0s}
+  #lainnya>:nth-child(3){transition-delay:.08s,0s,0s,0s}
+  #lainnya>:nth-child(4){transition-delay:.12s,0s,0s,0s}
+  #lainnya>:nth-child(5){transition-delay:.16s,0s,0s,0s}
+  .utama>button{animation:muncul .4s ease backwards;transition:transform .15s,background-color .2s,color .2s,border-color .2s}
+  .utama>:nth-child(2){animation-delay:.07s}
+  .utama>:nth-child(3){animation-delay:.14s}
+  .utama>:nth-child(4){animation-delay:.21s}
+  button:active{transform:scale(.92)}
+  @keyframes muncul{from{opacity:0;transform:translateY(16px)}}
+  @media (prefers-reduced-motion:reduce){nav *{transition:none!important;animation:none!important}}
+  #dasbor[hidden],#dasbor .pilih{display:none}
+  #dasbor section{position:fixed;box-sizing:border-box;background:#f4f8f5;color:#17261d;overflow:auto;font-size:11px;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:muncul .4s ease backwards}
+  #dasbor .web{left:10px;bottom:74px;width:340px;max-height:58%;border:1px solid #9aa89f;border-radius:8px;padding:0 10px 8px}
+  #dasbor .hp{right:10px;top:48px;width:208px;max-height:calc(100% - 130px);border:7px solid #15181a;border-radius:26px;padding:6px 8px}
+  #dasbor header2{display:block;margin:0 -10px;padding:5px 10px;background:#dde5df;font-size:10px}
+  #dasbor .hp i{display:block;width:56px;height:7px;margin:0 auto;background:#15181a;border-radius:6px}
+  #dasbor h3{margin:7px 0;font-size:12px;color:#17703a}
+  #dasbor .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+  #dasbor .hp .grid{grid-template-columns:repeat(2,1fr)}
+  #dasbor .nilai{background:#fff;border-radius:7px;padding:5px 7px}
+  #dasbor .nilai small{display:block;opacity:.7;font-size:9px}
+  #dasbor .nilai b{font-size:15px}
+  #dasbor p{margin:6px 0;font-size:10px}
+  #dasbor .aksi{display:flex;gap:4px;margin-top:4px}
+  #dasbor .aksi button{flex:1;padding:5px 2px;font-size:10px;background:#17703a;color:#fff;border:0}
+  @media (max-width:900px){
+    #dasbor .pilih{display:flex;gap:4px;position:fixed;right:10px;top:42px}
+    #dasbor .web,#dasbor .hp{left:8px;right:8px;top:auto;bottom:74px;width:auto;max-height:42%}
+    #dasbor .hp{max-width:260px;margin:auto}
+    #dasbor[data-v="hp"] .web,#dasbor[data-v="web"] .hp{display:none}
+  }
 </style>
 </head>
 <body>
@@ -64,9 +103,15 @@
     <button id="daya" aria-pressed="false" class="ikon" title="Alat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M7 6.3a8 8 0 1 0 10 0"/></svg><span>Alat</span></button>
     <button id="pintu" class="ikon" title="Pintu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h12v17M4 21h16M15 12h.01"/></svg><span>Pintu</span></button>
     <button id="inspeksi" aria-pressed="false" class="ikon" title="Inspeksi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20"/></svg><span>Inspeksi</span></button>
+    <button id="hidro" class="ikon" title="Hidroponik" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 12C12 7 8 5 4 5c0 5 3 7 8 7zM12 12c0-5 4-7 8-7 0 5-3 7-8 7z"/></svg><span>Hidro</span></button>
     <button id="menu" aria-expanded="false" class="ikon" title="Lainnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>Lainnya</span></button>
   </div>
 </nav>
+<div id="dasbor" data-v="hp" hidden>
+  <div class="pilih"><button data-v="hp">HP</button><button data-v="web">Web</button></div>
+  <section class="web"><header2>● ● ●  smartgreenhouse / dashboard</header2><h3>UNUSIA Smart Green House</h3><div class="isi"></div></section>
+  <section class="hp"><i></i><h3>Smart Green House</h3><div class="isi"></div></section>
+</div>
 <svg id="panah" hidden aria-hidden="true">
   <line style="stroke:var(--accent);stroke-width:1.5"/>
 </svg>
@@ -995,7 +1040,7 @@ let theta = 0.5, phi = 1.4, jarak = 118, tujuan = null;
 const pointers = new Map();
 let gerak = 0, cubit = 0;
 const el = renderer.domElement;
-const zoom = f => jarak = Math.min(220, Math.max(8, jarak*f));
+const zoom = f => jarak = Math.min(320, Math.max(8, jarak*f));
 const jarakJari = () => { const [a,b] = [...pointers.values()]; return Math.hypot(a.x-b.x, a.y-b.y); };
 
 // Geser pandangan: klik kanan + seret (di HP: geser dengan dua jari)
@@ -1122,6 +1167,9 @@ function resize(){
   camera.aspect = innerWidth/innerHeight;
   // layar sempit (HP): perlebar sudut pandang agar box tidak terpotong
   camera.fov = camera.aspect < 0.8 ? 2*Math.atan(Math.tan(17.5*Math.PI/180)*0.8/camera.aspect)*180/Math.PI : 35;
+  // saat simulasi di HP, geser gambar ke atas supaya tidak tertutup dashboard
+  if (document.body.classList.contains('simulasi') && innerWidth <= 900) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight*0.22, innerWidth, innerHeight);
+  else camera.clearViewOffset();
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 }
@@ -1239,6 +1287,139 @@ function tandaiAktif(id, v){
   const b = document.getElementById(id);
   if (b.getAttribute('aria-pressed') !== String(v)) b.setAttribute('aria-pressed', v);
 }
+// ---------- Simulasi hidroponik ----------
+const hidro = new THREE.Group(); hidro.visible = false; scene.add(hidro);
+const bahan = (c,o=1) => new THREE.MeshStandardMaterial({color:c, roughness:0.45, transparent:o<1, opacity:o, depthWrite:o===1});
+const taruh = (geo,m,x,y,z,induk=hidro) => add(new THREE.Mesh(geo,m), x,y,z, induk);
+const tabung = (r,t,m,x,y,z,induk) => taruh(new THREE.CylinderGeometry(r,r,t,20), m,x,y,z,induk);
+const aliran = []; // {tetes, kurva, aktif(), laju}
+function selangAlir(titik, warna, aktif, laju=0.35, jumlah=14, r=0.45){
+  const kurva = new THREE.CatmullRomCurve3(titik.map(vec), false, 'centripetal', 0.1);
+  taruh(new THREE.TubeGeometry(kurva,80,r,8), bahan(0xdfeef5,0.35), 0,0,0);
+  const tetes = Array.from({length:jumlah}, () => taruh(new THREE.SphereGeometry(r*0.9,8,6), bahan(warna),0,0,0));
+  aliran.push({tetes, kurva, aktif, laju, t:0});
+}
+tandai(null);
+taruh(new THREE.BoxGeometry(175,1,95), bahan(0x8d8a7e), 55,-53,12);           // lantai
+const hidup = () => nyala;
+const pipaZ = [-10,4,18,32], tanaman = [];
+pipaZ.forEach(z => {
+  const pvc = tabung(3.2,100,bahan(0xf4f6f2,0.4), 80,-18,z); pvc.rotation.z = Math.PI/2; pvc.castShadow = false;
+  [30,130].forEach(x => tabung(3.5,1.5,bahan(0xdddfd8), x,-18,z).rotation.z = Math.PI/2);
+  [40,120].forEach(x => tabung(0.8,31.5,bahan(0x777f84), x,-36.7,z));         // kaki rak
+  [42,67,93,118].forEach(x => {
+    tabung(2.3,1.4,bahan(0x222622), x,-14.6,z);                                // netpot
+    const t = new THREE.Group(); t.position.set(x,-14,z); hidro.add(t);
+    const daun = bahan(0x3fa33c);
+    for (let n = 0; n < 9; n++) {
+      const a = n*2.4, r = n < 5 ? 2.4 : 1.1;
+      const d = taruh(new THREE.SphereGeometry(2,10,8), daun, Math.cos(a)*r, n < 5 ? 1.2 : 3, Math.sin(a)*r, t);
+      d.scale.set(1,0.3,0.7); d.rotation.set(Math.sin(a)*0.6, -a, 0.5);
+    }
+    tanaman.push({t, daun, acak:0.85 + Math.random()*0.3});
+  });
+  selangAlir([[30,-19.5,z],[80,-19.8,z],[130,-20.3,z]], 0x2aa8e8, hidup, 0.12, 22, 0.8);
+});
+// tandon, pipa naik (pompa sirkulasi) dan pipa balik
+const air = bahan(0x2a8fd0,0.6);
+taruh(new THREE.BoxGeometry(46,14,34), bahan(0x2f4f66,0.3), 58,-45.5,11).castShadow = false;
+taruh(new THREE.BoxGeometry(44,9,32), air, 58,-47.8,11);
+selangAlir([[40,-47,11],[24,-44,11],[24,-18,11],[24,-18,-10],[30,-18,-10]], 0x2aa8e8, hidup, 0.3);
+pipaZ.slice(1).forEach(z => selangAlir([[24,-18,-10],[24,-18,z],[30,-18,z]], 0x2aa8e8, hidup, 0.5, 8));
+pipaZ.forEach(z => selangAlir([[130,-20,z],[136,-22,z],[136,-30,11],[75,-39,11]], 0x2aa8e8, hidup, 0.2));
+// 3 botol -> pompa di pintu box -> tandon
+const botol = [['NUTRISI A',0xd99a00,-24],['NUTRISI B',0x2e9e4f,-12],['pH DOWN',0xd33a3a,0]].map(([nama,warna,x],i) => {
+  const z = 22;
+  tabung(4,15,bahan(0xffffff,0.3), x,-45,z).castShadow = false; tabung(1.5,3,bahan(warna), x,-36,z);
+  const isiB = tabung(3.6,13,bahan(warna,0.85), x,-45.5,z);
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,256,64);
+  g.fillStyle = '#111'; g.font = 'bold 34px sans-serif'; g.textAlign = 'center'; g.fillText(nama,128,44);
+  taruh(new THREE.PlaneGeometry(8,2), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}), x,-44,z+4.1);
+  const px = [-5.65,-0.05,5.55][i];
+  const b = {nama, warna, isiB, sisa:500, sampai:0};
+  const jalan = () => nyala && performance.now() < b.sampai;
+  selangAlir([[x,-50,z],[x,-33,z],[px-0.8,-22,12],[px-0.8,-17,7.4],[px-1.1,-9,7.6],[px,-5,7.8],[px+1.1,-9,7.6],
+    [px+0.8,-17,7.4],[px+1,-23,13+i*2],[18+i,-28,26],[46+i*7,-32,20],[46+i*7,-43,15]], warna, jalan, 0.4, 24, 0.5);
+  return b;
+});
+
+const sim = {aktif:false, ph:7.1, tds:420, otomatis:false, t:0};
+const ui = document.getElementById('dasbor');
+const kartuSensor = [['ph','pH air'],['tds','TDS ppm'],['suhu','Suhu °C'],['rh','Lembap %'],['flow','Aliran L/m'],['watt','Daya W']]
+  .map(([k,n]) => `<div class="nilai"><small>${n}</small><b data-k="${k}">-</b></div>`).join('');
+ui.querySelectorAll('.isi').forEach(el => el.innerHTML = `<div class="grid">${kartuSensor}</div>
+  <p data-k="status"></p>
+  <div class="aksi"><button data-d="0">Nutrisi A</button><button data-d="1">Nutrisi B</button><button data-d="2">pH Down</button></div>
+  <div class="aksi"><button data-o>Otomatis: mati</button><button data-r>Reset air</button></div>
+  <p data-k="botol"></p>`);
+function dosis(i){
+  const b = botol[i];
+  if (!nyala || b.sisa <= 0 || performance.now() < b.sampai) return;
+  b.sampai = performance.now() + 4000; b.sisa -= 10;
+  if (siapAudio()) { const o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'sawtooth'; o.frequency.value = 85; g.gain.value = 0.05; o.connect(g); g.connect(audio.destination);
+    o.start(); o.stop(audio.currentTime + 4); }
+}
+ui.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.d) dosis(+b.dataset.d);
+  else if (b.hasAttribute('data-o')) sim.otomatis = !sim.otomatis;
+  else if (b.hasAttribute('data-r')) { sim.ph = 7.1; sim.tds = 420; botol.forEach(x => { x.sisa = 500; x.sampai = 0; }); }
+  else if (b.dataset.v) ui.dataset.v = b.dataset.v;
+});
+function tulis(k,v){ ui.querySelectorAll(`[data-k="${k}"]`).forEach(el => el.textContent = v); }
+let detikUi = 0, adaDosis = false;
+function animasiHidro(dt){
+  if (!sim.aktif) return;
+  sim.t += dt; detikUi += dt;
+  const kini = performance.now(), jalan = botol.map(b => nyala && kini < b.sampai);
+  aliran.forEach(a => {
+    const on = a.aktif(); if (on) a.t = (a.t + dt*a.laju) % 1;
+    a.tetes.forEach((m,i) => { m.visible = on; if (on) m.position.copy(a.kurva.getPointAt((a.t + i/a.tetes.length) % 1)); });
+  });
+  botol.forEach(b => { const f = Math.max(0.02, b.sisa/500); b.isiB.scale.y = f; b.isiB.position.y = -52 + 6.5*f; });
+  // lampu: kuning = A, hijau = B, merah = pH Down
+  if (mulaiLampu === null && (adaDosis || jalan.some(Boolean))) [1,2,0].forEach((l,i) => setLampu(l, jalan[i]));
+  adaDosis = jalan.some(Boolean);
+  // model sederhana (dipercepat): dosis mengubah larutan, tanaman menyerap pelan
+  if (jalan[0]) { sim.tds += 22*dt; sim.ph -= 0.02*dt; }
+  if (jalan[1]) { sim.tds += 22*dt; sim.ph -= 0.02*dt; }
+  if (jalan[2]) sim.ph -= 0.14*dt;
+  sim.tds = Math.max(100, sim.tds - 0.8*dt); sim.ph = Math.min(8, Math.max(4, sim.ph + 0.006*dt));
+  const sehat = sim.ph >= 5.5 && sim.ph <= 6.5 && sim.tds >= 560 && sim.tds <= 840;
+  if (sim.otomatis && !adaDosis) {
+    if (sim.tds < 600) { dosis(0); dosis(1); } else if (sim.ph > 6.4) dosis(2);
+  }
+  tanaman.forEach(p => {
+    const s = p.t.scale.x, target = (sehat ? 1.35 : 0.8)*p.acak;
+    p.t.scale.setScalar(s + (target - s)*dt*0.08);
+    p.daun.color.lerp(new THREE.Color(sehat ? 0x3fa33c : 0xa9a93a), dt*0.4);
+  });
+  if (detikUi < 0.5) return;
+  detikUi = 0;
+  tulis('ph', sim.ph.toFixed(2)); tulis('tds', Math.round(sim.tds));
+  tulis('suhu', (28 + Math.sin(sim.t/20)).toFixed(1)); tulis('rh', Math.round(72 + 3*Math.sin(sim.t/31)));
+  tulis('flow', nyala ? (2.4 + Math.random()*0.15).toFixed(2) : '0.00'); tulis('watt', nyala ? 94 + Math.round(Math.random()*3) : 0);
+  tulis('status', !nyala ? 'Alat mati' : sehat ? 'Larutan ideal, tanaman tumbuh' : sim.tds < 560 ? 'Nutrisi kurang' : sim.tds > 840 ? 'Nutrisi berlebih, tambah air' : sim.ph > 6.5 ? 'pH terlalu tinggi' : 'pH terlalu rendah');
+  tulis('botol', botol.map(b => `${b.nama} ${b.sisa} mL`).join(' | '));
+  ui.querySelectorAll('[data-o]').forEach(b => b.textContent = 'Otomatis: ' + (sim.otomatis ? 'nyala' : 'mati'));
+}
+Object.assign(sun.shadow.camera, {left:-150, right:150, top:100, bottom:-100, far:300}); sun.shadow.camera.updateProjectionMatrix();
+let ukuranSebelum = true;
+document.getElementById('hidro').onclick = function(){
+  sim.aktif = !sim.aktif;
+  if (detail) document.getElementById('dalam').click();
+  tutupKartu();
+  this.setAttribute('aria-pressed', sim.aktif);
+  hidro.visible = sim.aktif; ui.hidden = !sim.aktif; document.body.classList.toggle('simulasi', sim.aktif);
+  if (sim.aktif) { ukuranSebelum = dim.visible; dim.visible = false; if (buka) togglePintu(); if (!nyala) toggleSaklar(); }
+  else { dim.visible = ukuranSebelum; botol.forEach(b => b.sampai = 0); [0,1,2].forEach(i => setLampu(i,false)); }
+  setPutar(false);
+  tujuan = {t: theta + Math.atan2(Math.sin(0.25-theta), Math.cos(0.25-theta)), p: sim.aktif ? 1.15 : 1.4};
+  fokusTarget = sim.aktif ? {pos:new THREE.Vector3(50,-22,10), d:260} : {pos:new THREE.Vector3(0,2,2), d:118};
+  resize();
+};
 const clock = new THREE.Clock();
 (function animate(){
   requestAnimationFrame(animate);
@@ -1273,6 +1454,7 @@ const clock = new THREE.Clock();
   camera.lookAt(target);
   renderer.render(scene, camera);
   gambarPanah();
+  animasiHidro(dt);
   tandaiAktif('ukuran', dim.visible);
   tandaiAktif('putar', auto);
 })();
