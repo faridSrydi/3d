@@ -149,8 +149,33 @@
     #dasbor .web{width:auto;height:46%}
     #dasbor .hp{left:calc(50% - 98px);width:196px;height:min(440px,58%)}
   }
-  #sembunyi{position:fixed;left:10px;top:42px;font-size:11px;padding:5px 8px}
-  nav[hidden]{display:none}
+  /* panah buka-tutup menu */
+  #panahMenu{pointer-events:auto;width:56px;height:22px;padding:0;border-radius:11px;display:flex;align-items:center;justify-content:center}
+  #panahMenu svg{width:18px;height:18px;transition:transform .25s}
+  body.tutup nav .utama,body.tutup nav #lainnya{display:none}
+  body.tutup #panahMenu svg{transform:rotate(180deg)}
+  #dasbor section.web,#dasbor section.hp{bottom:100px}
+  body.tutup #dasbor section.web,body.tutup #dasbor section.hp{bottom:42px}
+  @media (max-width:640px){#kartu{bottom:100px}}
+  /* tampilan HP ala aplikasi */
+  #dasbor section.hp{font-size:8.5px;background:#f3f7f4}
+  #dasbor .hp .bar{font-size:7px}
+  #dasbor .hp .kepala h3{font-size:10px}
+  #dasbor .hp small{font-size:7px}
+  #dasbor .hp button{font-size:8px}
+  #dasbor .hp .status{font-size:7.5px}
+  #dasbor .hp .nilai{display:grid;grid-template-columns:20px 1fr;column-gap:5px;align-items:center;border:0;padding:5px 6px}
+  #dasbor .hp .nilai>svg{grid-row:span 2;width:12px;height:12px;padding:4px;border-radius:7px;background:#e1f1e7;color:#12733c}
+  #dasbor .hp .nilai b{font-size:11px}
+  #dasbor .hp .nilai.awas>svg{background:#ffe4cc;color:#b8430a}
+  #dasbor .hp .grafik{display:block}
+  #dasbor .hp p[data-k="komponen"],#dasbor .hp li{font-size:7.5px}
+  #dasbor .hp .tab{gap:2px;padding:4px 4px 6px}
+  #dasbor .hp .tab button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 0;font-size:7px;color:#6b7d72;background:transparent}
+  #dasbor .hp .tab svg{box-sizing:content-box;width:13px;height:13px;padding:2px 10px;border-radius:9px}
+  #dasbor .hp .tab button[aria-pressed="true"]{background:transparent;color:#12733c}
+  #dasbor .hp .tab button[aria-pressed="true"] svg{background:#d6efdd}
+  .ik{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -1764,14 +1789,40 @@ const clock = new THREE.Clock();
   tandaiAktif('putar', auto);
 })();
 </script>
-<button id="sembunyi" type="button" aria-expanded="true">Sembunyikan tombol</button>
 <script>
-document.getElementById('sembunyi').onclick = function(){
-  const nav = document.querySelector('nav');
-  nav.hidden = !nav.hidden;
-  this.textContent = nav.hidden ? 'Tampilkan tombol' : 'Sembunyikan tombol';
-  this.setAttribute('aria-expanded', !nav.hidden);
-};
+(function(){
+  const ikon = d => `<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const b = document.createElement('button');
+  b.id = 'panahMenu'; b.type = 'button';
+  b.innerHTML = ikon('M6 9l6 6 6-6');
+  const atur = tutup => {
+    document.body.classList.toggle('tutup', tutup);
+    b.setAttribute('aria-expanded', !tutup);
+    b.setAttribute('aria-label', tutup ? 'Tampilkan tombol' : 'Sembunyikan tombol');
+  };
+  b.onclick = () => atur(!document.body.classList.contains('tutup'));
+  document.querySelector('nav').appendChild(b);
+  atur(false);
+
+  const menu = {
+    home:'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6',
+    ctrl:'M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M7 16v4',
+    set:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 12h.01',
+    log:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 7v5l3 2'
+  };
+  document.querySelectorAll('#dasbor .hp [data-t]').forEach(t =>
+    t.innerHTML = ikon(menu[t.dataset.t]) + '<span>' + t.textContent + '</span>');
+  const sensorIkon = {
+    ph:'M9 3h6M10 3v6l-5 10a1.5 1.5 0 0 0 1.4 2h11.2a1.5 1.5 0 0 0 1.4-2L14 9V3M8 15h8',
+    tds:'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11zM10 15h4',
+    suhu:'M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z',
+    rh:'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z',
+    flow:'M3 9q3-3 6 0t6 0t6 0M3 16q3-3 6 0t6 0t6 0',
+    watt:'M13 2L5 14h6l-1 8 8-12h-6z'
+  };
+  document.querySelectorAll('#dasbor .hp .nilai[data-n]').forEach(n =>
+    n.insertAdjacentHTML('afterbegin', ikon(sensorIkon[n.dataset.n])));
+})();
 </script>
 </body>
 </html>
