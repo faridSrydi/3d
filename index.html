@@ -175,6 +175,10 @@
   #dasbor .hp .tab svg{box-sizing:content-box;width:13px;height:13px;padding:2px 10px;border-radius:9px}
   #dasbor .hp .tab button[aria-pressed="true"]{background:transparent;color:#12733c}
   #dasbor .hp .tab button[aria-pressed="true"] svg{background:#d6efdd}
+  @media (max-width:900px){
+    #dasbor section.hp{left:calc(50% - min(92px,27vw));width:min(184px,54vw);height:min(370px,48%);border-width:4px;border-radius:24px}
+    #dasbor .hp .ubah.rb{border-radius:0 0 18px 0}
+  }
   .ik{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
@@ -1285,7 +1289,7 @@ function resize(){
   // layar sempit (HP): perlebar sudut pandang agar box tidak terpotong
   camera.fov = camera.aspect < 0.8 ? 2*Math.atan(Math.tan(17.5*Math.PI/180)*0.8/camera.aspect)*180/Math.PI : 35;
   // saat simulasi di HP, geser gambar ke atas supaya tidak tertutup dashboard
-  if (document.body.classList.contains('simulasi') && innerWidth <= 900 && document.querySelector('#dasbor section.buka')) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight*0.22, innerWidth, innerHeight);
+  if (document.body.classList.contains('simulasi') && innerWidth <= 900 && document.querySelector('#dasbor section.buka')) camera.setViewOffset(innerWidth, innerHeight, 0, (document.querySelector('#dasbor section.buka').offsetHeight + 30)/2, innerWidth, innerHeight);
   else camera.clearViewOffset();
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
@@ -1747,7 +1751,7 @@ document.getElementById('hidro').onclick = function(){
   if (sim.aktif) { ui.offsetWidth; tampilDasbor('hp', true); if (innerWidth > 900) tampilDasbor('web', true); segarkan(); }
   setPutar(false);
   tujuan = {t: theta + Math.atan2(Math.sin(0.25-theta), Math.cos(0.25-theta)), p: sim.aktif ? 1.15 : 1.4};
-  fokusTarget = sim.aktif ? {pos:new THREE.Vector3(50,-22,10), d:260} : {pos:new THREE.Vector3(0,-8,2), d:142};
+  fokusTarget = sim.aktif ? {pos:new THREE.Vector3(55,-24,10), d:innerWidth/innerHeight < 0.8 ? 420 : 260} : {pos:new THREE.Vector3(0,-8,2), d:142};
   resize();
 };
 const clock = new THREE.Clock();
@@ -1800,7 +1804,11 @@ const clock = new THREE.Clock();
     b.setAttribute('aria-expanded', !tutup);
     b.setAttribute('aria-label', tutup ? 'Tampilkan tombol' : 'Sembunyikan tombol');
   };
-  b.onclick = () => atur(!document.body.classList.contains('tutup'));
+  b.onclick = () => { atur(!document.body.classList.contains('tutup')); resize(); };
+  // mode hidro di HP: menu otomatis tersembunyi, keluar hidro: muncul lagi
+  document.getElementById('hidro').addEventListener('click', () => {
+    if (innerWidth <= 900) { atur(sim.aktif); resize(); }
+  });
   document.querySelector('nav').appendChild(b);
   atur(false);
 
