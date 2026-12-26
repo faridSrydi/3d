@@ -15,23 +15,32 @@
   nav{position:fixed;left:0;right:0;bottom:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 8px}
   button,select{font:inherit;font-size:13px;padding:7px 11px;border:1px solid var(--line);border-radius:6px;background:var(--btn);color:var(--ink);cursor:pointer}
   button:focus-visible,select:focus-visible{outline:3px solid var(--accent)}
-  nav{right:64px;left:64px}
-  #menu{position:fixed;right:8px;bottom:12px}
-  .detail header,
-  .sembunyi header,.sembunyi nav{display:none}
+  nav{flex-direction:column;align-items:center}
+  .utama,#lainnya{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+  #lainnya[hidden]{display:none}
+  .utama button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+  .detail header{display:none}
+  #panah{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+  #kartu{position:fixed;right:8px;top:90px;width:210px;max-height:45%;overflow:auto;box-sizing:border-box;padding:8px 10px;background:var(--btn);border:1px solid var(--accent);border-radius:8px;font-size:10px}
+  #kartu[hidden],#panah[hidden]{display:none}
+  #kartu h2{font-size:11.5px;margin:0 0 3px}
+  #kartu p{font-size:10px;line-height:1.35}
+  #kartu ul{padding-left:14px;margin:5px 0;line-height:1.35}
+  #kartu button{font-size:10px;padding:3px 7px;margin:6px 4px 0 0}
+  @media (max-width:640px){#kartu{left:auto;top:auto;bottom:110px;width:min(200px,58vw);max-height:30%}}
 </style>
 </head>
 <body>
 <header>
   <h1>Box panel outdoor</h1>
-  <p>Lebar 25 cm, tinggi 35 cm, dalam 12 cm, atap 30 × 17 cm<br>Seret untuk memutar, klik kanan + seret untuk menggeser, scroll/cubit untuk zoom, klik pintu untuk buka-tutup</p>
+  <p>Lebar 25 cm, tinggi 35 cm, dalam 12 cm, atap 30 × 17 cm<br>Seret untuk memutar, klik kanan + seret untuk menggeser, scroll/cubit untuk zoom, klik pintu untuk buka-tutup, aktifkan inspeksi lalu klik komponen untuk info dan wiring</p>
 </header>
 <nav>
-  <button id="pintu">Buka pintu</button>
-  <button id="ukuran">Sembunyikan ukuran</button>
-  <button id="putar">Putar</button>
-  <button id="dalam" aria-pressed="false">Lihat dalam</button>
-  <select id="fokus" aria-label="Fokus bagian dalam" hidden>
+  <div id="lainnya" hidden>
+    <button id="ukuran">Sembunyikan ukuran</button>
+    <button id="putar">Putar</button>
+    <button id="dalam" aria-pressed="false">Lihat dalam</button>
+    <select id="fokus" aria-label="Fokus bagian dalam" hidden>
     <option value="0,1,-2,75,0,1.5708">Semua isi box</option>
     <option value="-3.8,10.2,-2,13,0,1.5708">ESP32 #1 (pin)</option>
     <option value="3.8,10.2,-2,13,0,1.5708">ESP32 #2 (pin)</option>
@@ -49,8 +58,21 @@
     <option value="0,0.05">Atas</option>
     <option value="0,3.09">Bawah</option>
   </select>
+  </div>
+  <div class="utama">
+    <button id="daya" aria-pressed="false">Alat: mati</button>
+    <button id="pintu">Buka pintu</button>
+    <button id="inspeksi" aria-pressed="false">Inspeksi: mati</button>
+    <button id="menu" aria-expanded="false">Lainnya</button>
+  </div>
 </nav>
-<button id="menu" aria-expanded="true">Tutup</button>
+<svg id="panah" hidden aria-hidden="true">
+  <line style="stroke:var(--accent);stroke-width:1.5"/>
+</svg>
+<section id="kartu" hidden aria-live="polite">
+  <h2></h2><p></p><ul hidden></ul>
+  <button id="lihat"></button><button id="tutupKartu">Tutup info</button>
+</section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -84,8 +106,11 @@ const karet = mat(0x55574f, 0.9, 0), krom = mat(0xd8dcde, 0.25, 0.85), gelap = m
 const box = new THREE.Group();
 scene.add(box);
 
+let KOMP=null, KABEL=null;
+function tandai(k,w){ KOMP=k; KABEL=w||null; }
 function add(mesh, x, y, z, parent=box){
   mesh.position.set(x, y, z);
+  mesh.userData.k = KOMP; mesh.userData.w = KABEL;
   mesh.castShadow = mesh.receiveShadow = true;
   parent.add(mesh);
   return mesh;
@@ -136,6 +161,7 @@ const tekstur = new THREE.CanvasTexture(kanvas);
 tekstur.anisotropy = renderer.capabilities.getMaxAnisotropy();
 const tepi = mat(0x0f6b35);
 const muka = new THREE.MeshStandardMaterial({map:tekstur, roughness:0.55});
+tandai('pcb');
 add(new THREE.Mesh(new THREE.BoxGeometry(15,9,0.16), [tepi,tepi,tepi,tepi,muka,tepi]), 0,8.5,-3.4);
 [-7.2,7.2].forEach(x => [4.3,12.7].forEach(y => {
   add(silinder(0.22,0.65,krom), x,y,-3.75);   // spacer
@@ -143,6 +169,7 @@ add(new THREE.Mesh(new THREE.BoxGeometry(15,9,0.16), [tepi,tepi,tepi,tepi,muka,t
 }));
 
 // Stopkontak 4 lubang di paling bawah
+tandai('soket');
 const krem = mat(0xeeead6, 0.45, 0);
 const soket = new THREE.Group();
 soket.position.set(0, -12, -4.05);
@@ -157,6 +184,7 @@ add(balok(18,5,2.8,krem), 0,0,1.4, soket);
 add(balok(0.55,1.8,0.2,mat(0xc62828)), 8.15,0,2.85, soket);      // lampu indikator
 
 // Tutup lubang kabel di dasar
+tandai(null);
 add(balok(9,0.3,3.5,pelat), 0,-16.95,0);
 
 // Atap miring: panjang 30, dalam 17, menjorok ke depan
@@ -204,6 +232,7 @@ function pipa(titik, r, m, induk){
 }
 const kabel = []; // bagian lentur: dari sisi engsel ke PCB
 [-14.95,-9.35,-3.75].forEach((cx, i) => {
+tandai('pompa'+(i+1));
   const cy = -7;
   // dudukan, rotor 3 roller, dan tutup bening
   add(silinder(2.3,0.5,putih), cx,cy,0.55, engsel);
@@ -225,6 +254,7 @@ const kabel = []; // bagian lentur: dari sisi engsel ke PCB
   add(silinder(1.4,3.4,krom), cx,cy,-2.8, engsel);
   add(silinder(1.1,0.3,hitam), cx,cy,-4.65, engsel);
   // VCC (merah) dan GND (hitam) tiap motor
+tandai(null,['pompa'+(i+1),'mosfet'+(i+1)]);
   [[-0.5,merah],[0.5,hitam]].forEach(([dx,m], j) => {
     const k = i*2 + j, y = -1.2 - k*0.35;
     add(balok(0.3,0.5,0.4,krom), cx+dx,cy,-4.95, engsel);
@@ -234,27 +264,40 @@ const kabel = []; // bagian lentur: dari sisi engsel ke PCB
     kabel.push({grup:lentur, m, y, k, ux: 1.9 + i*2.1 + (j-0.5)*0.6});
   });
 });
+tandai(null);
 let sudutKabel = null;
 function aturKabel(){
   if (engsel.rotation.y === sudutKabel) return;
   sudutKabel = engsel.rotation.y;
   engsel.updateMatrix();
   kabel.forEach(({grup, m, y, k, ux}) => {
+    const n = Math.floor(k/2)+1; tandai(null, ['pompa'+n,'mosfet'+n]);
     grup.children.slice().forEach(o => { o.geometry.dispose(); grup.remove(o); });
     const a = vec([-1.2,y,-1]).applyMatrix4(engsel.matrix);
     const x = 9.2 - k*0.22, t = 3.9 - k*0.13, z = -1.4;
     siku([a.toArray(), [x,a.y,a.z], [x,a.y,z], [x,t,z], [ux,t,z], [ux,t,-2.75], [ux,4.5,-2.75]], 0.11, m, grup);
   });
   kabelLampu.forEach(({grup, w, y, ty, k}) => {
+    tandai(null, k===3 ? ['lampuM','lampuK','lampuH','driver'] : [['lampuH','lampuK','lampuM'][k],'driver']);
     grup.children.slice().forEach(o => { o.geometry.dispose(); grup.remove(o); });
     const a = vec([-1.2,y,-1]).applyMatrix4(engsel.matrix);
     const x = 9.3 - k*0.2, z = 3.9 + k*0.2;
     siku([a.toArray(), [x,a.y,a.z], [x,a.y,z], [x,ty,z], [11.2,ty,z], [11.2,ty,2.7]], 0.09, w, grup);
   });
+  kabelLcd.forEach(({grup, w, y, k, nama}) => {
+    grup.children.slice().forEach(o => { o.geometry.dispose(); grup.remove(o); });
+    tandai(null,['lcd','esp1']);
+    const a = vec([-1.2,y,-1]).applyMatrix4(engsel.matrix);
+    const [px,py] = pin(1,nama), x = 8.9-k*0.16, z = -0.55-k*0.07, ty = 7.8+k*0.1;
+    siku([a.toArray(), [x,a.y,a.z], [x,a.y,z], [x,ty,z], [px,ty,z], [px,py,z], [px,py,-2.4]], 0.07, w, grup);
+  });
+  tandai(null);
+  if (wiringAktif) redupkan(wiringAktif);
 }
 
 // 3 pilot lamp 22 mm: merah, kuning, hijau
 [[-14.35,0xe81c1c],[-9.35,0xffc400],[-4.35,0x14c43c]].forEach(([x,warna]) => {
+tandai(['lampuM','lampuK','lampuH'][[-14.35,-9.35,-4.35].indexOf(x)]);
   const lensa = new THREE.MeshStandardMaterial({color:warna, emissive:warna, emissiveIntensity:0.35, roughness:0.25});
   add(silinder(1.45,0.7,hitam), x,9,0.65, engsel);   // cincin depan
   add(silinder(1.1,0.5,lensa), x,9,1.15, engsel);    // lensa
@@ -267,6 +310,7 @@ function aturKabel(){
 });
 
 // LCD I2C 16x2 (modul 8 x 3,6 cm) di bawah pilot lamp
+tandai('lcd');
 const layar = document.createElement('canvas');
 layar.width = 1024; layar.height = 232;
 const k3 = layar.getContext('2d');
@@ -314,6 +358,7 @@ for (let i = 0; i < 16; i++) add(silinder(0.08,0.2,krom), -3+i*0.254,1.5,-0.95, 
 add(balok(4.2,1.9,0.16,hitam), -1,0.6,-1.4, lcd);          // backpack I2C di belakang pintu
 
 // LCD kedua (monitor listrik PZEM) di dinding kanan: layar di luar, PCB di dalam
+tandai('lcd2');
 const layar2 = document.createElement('canvas');
 layar2.width = 1024; layar2.height = 232;
 const k4 = layar2.getContext('2d');
@@ -352,6 +397,7 @@ function animasiPzem(dt){
 }
 
 // Saklar rocker ON/OFF merah di bagian paling bawah dinding kanan
+tandai('saklar');
 const saklar = new THREE.Group();
 saklar.position.set(12.5, -13.5, 0);
 saklar.rotation.y = Math.PI/2;
@@ -364,41 +410,117 @@ saklar.add(tuas);
 add(balok(1.8,2.6,0.6,mat(0xe01818,0.3,0)), 0,0,0, tuas);
 add(balok(0.18,0.7,0.05,putih), 0,0.65,0.32, tuas);        // tanda I
 add(new THREE.Mesh(new THREE.TorusGeometry(0.3,0.08,8,24), putih), 0,-0.65,0.32, tuas); // tanda O
-let nyala = false; // mulai OFF: browser baru mengizinkan suara setelah diklik
+let inspeksi = false;
+let nyala = false, tunda = null, mulaiLampu = null;
+const lampu = []; // urutan: merah, kuning, hijau
+engsel.children.forEach(o => {
+  const m = o.material;
+  if (m && m.emissive && m.emissive.getHex() && !lampu.some(l => l.m === m)) {
+    const cahaya = new THREE.PointLight(m.color.getHex(), 0, 9);
+    cahaya.position.set(o.position.x, 9, 2.6); engsel.add(cahaya);
+    lampu.push({m, cahaya, warna:m.color.clone()});
+  }
+});
+function setLampu(i, on){
+  const l = lampu[i];
+  l.m.emissiveIntensity = on ? 1 : 0;
+  l.m.color.copy(l.warna).multiplyScalar(on ? 1 : 0.35);
+  l.cahaya.intensity = on ? 1.6 : 0;
+}
+const layarLcd = [];
+[lcd, lcd2].forEach(g => g.traverse(o => { if (o.material && o.material.isMeshBasicMaterial) layarLcd.push(o.material); }));
 function terapkanDaya(){
   tuas.rotation.x = nyala ? 0.18 : -0.18;
-  engsel.traverse(o => { if (o.material && o.material.emissiveIntensity && o.material.emissive.getHex())
-    o.material.userData.lampu = true;
-    if (o.material && o.material.userData.lampu) o.material.emissiveIntensity = nyala ? 0.35 : 0; });
-  [lcd, lcd2].forEach(g => g.traverse(o => {
-    if (o.material && o.material.isMeshBasicMaterial) o.material.color.set(nyala ? 0xffffff : 0x0a0d14);
-  }));
 }
-terapkanDaya();
+function setAlat(on){ layarLcd.forEach(m => m.color.set(on ? 0xffffff : 0x0a0d14)); }
+terapkanDaya(); setAlat(false); [0,1,2].forEach(i => setLampu(i, false));
+// bunyi "klik" saklar dulu, 0,35 detik kemudian alat menyala
 function toggleSaklar(){
   nyala = !nyala;
   terapkanDaya();
-  if (nyala) { waktuLcd = 0; bunyikanNokia(); } else hentikanBunyi();
+  klikSaklar();
+  clearTimeout(tunda); hentikanBunyi(); mulaiLampu = null;
+  [0,1,2].forEach(i => setLampu(i, false));
+  const tb = document.getElementById('daya');
+  tb.textContent = nyala ? 'Alat: nyala' : 'Alat: mati';
+  tb.setAttribute('aria-pressed', nyala);
+  if (!nyala) return setAlat(false);
+  tunda = setTimeout(() => { setAlat(true); waktuLcd = 0; bunyikanNokia(); mulaiLampu = performance.now() + 50; }, 350);
+}
+// lampu: tiap nada pindah merah > kuning > hijau, lalu kedip 4x, lalu mati
+function animasiLampu(){
+  if (mulaiLampu === null) return;
+  let t = (performance.now() - mulaiLampu)/1000, aktif = [];
+  if (t < 0) return;
+  let i = 0;
+  while (i < nada.length && t >= nada[i][1]*0.167) t -= nada[i++][1]*0.167;
+  if (i < nada.length) { if (t < nada[i][1]*0.167*0.9) aktif = [i % 3]; }
+  else if (t < 1.6) { if (t % 0.4 >= 0.2) aktif = [0,1,2]; }
+  else mulaiLampu = null;
+  [0,1,2].forEach(n => setLampu(n, aktif.includes(n)));
 }
 
 // Buzzer pasif di atas saklar
+tandai('buzzer1');
 add(silinder(1.15,1,hitam), 12.9,-9.4,0).rotation.y = Math.PI/2;
 add(silinder(0.28,0.06,karet), 13.42,-9.4,0).rotation.y = Math.PI/2;
 [-0.4,0.4].forEach(z => add(balok(1.2,0.12,0.12,krom), 11.6,-9.4,z)); // kaki di dalam box
 
+tandai('buzzer2');
+add(silinder(1.15,1,hitam), 12.9,-9.4,2.8).rotation.y = Math.PI/2;
+add(silinder(0.28,0.06,karet), 13.42,-9.4,2.8).rotation.y = Math.PI/2;
+[-0.4,0.4].forEach(z => add(balok(1.2,0.12,0.12,krom), 11.6,-9.4,2.8+z));
 // Nada dering Nokia (melodi "Gran Vals"): [frekuensi Hz, panjang dalam not 1/8]
 const nada = [[659,1],[587,1],[370,2],[415,2], [554,1],[494,1],[294,2],[330,2],
               [494,1],[440,1],[277,2],[330,2], [440,4]];
 let audio = null, osilator = [];
+function siapAudio(){
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return false;
+  audio = audio || new Ctx();
+  audio.resume();
+  return true;
+}
+// derau pendek tersaring: dipakai untuk klik, kunci, dan hentakan pintu
+function ketuk(tunggu, frek, lama, keras, tipe='bandpass'){
+  const n = Math.ceil(audio.sampleRate*lama), buf = audio.createBuffer(1, n, audio.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/n, 4);
+  const s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+  s.buffer = buf; f.type = tipe; f.frequency.value = frek; g.gain.value = keras;
+  s.connect(f); f.connect(g); g.connect(audio.destination);
+  s.start(audio.currentTime + tunggu);
+}
+function klikSaklar(){
+  if (!siapAudio()) return;
+  ketuk(0, 2500, 0.03, 1.2); ketuk(0.045, 900, 0.05, 0.9);
+}
+let bunyiEngsel = null;
+function derit(tunggu, lama, naik){
+  const o = audio.createOscillator(), f = audio.createBiquadFilter(), g = audio.createGain();
+  const t = audio.currentTime + tunggu;
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(naik ? 55 : 120, t);
+  o.frequency.linearRampToValueAtTime(naik ? 120 : 55, t + lama);
+  f.type = 'bandpass'; f.frequency.value = 950; f.Q.value = 7;
+  const serak = Float32Array.from({length:40}, (_, i) => i === 0 || i === 39 ? 0 : 0.08 + Math.random()*0.3);
+  g.gain.value = 0; g.gain.setValueCurveAtTime(serak, t, lama);
+  o.connect(f); f.connect(g); g.connect(audio.destination);
+  o.start(t); o.stop(t + lama);
+  bunyiEngsel = o;
+}
+function suaraPintu(buka){
+  if (!siapAudio()) return;
+  if (bunyiEngsel) { bunyiEngsel.stop(); bunyiEngsel = null; }
+  if (buka) { ketuk(0.05, 3000, 0.04, 0.8); ketuk(0.25, 1600, 0.06, 0.9); derit(0.35, 0.9, true); }
+  else { derit(0, 0.9, false); ketuk(0.95, 180, 0.25, 2.5, 'lowpass'); ketuk(1.15, 2200, 0.05, 0.9); }
+}
 function hentikanBunyi(){
   osilator.forEach(o => o.stop());
   osilator = [];
 }
 function bunyikanNokia(){
-  const Ctx = window.AudioContext || window.webkitAudioContext;
-  if (!Ctx) return;
-  audio = audio || new Ctx();
-  audio.resume();
+  if (!siapAudio()) return;
   hentikanBunyi();
   let t = audio.currentTime + 0.05;
   nada.forEach(([f, p]) => {
@@ -411,6 +533,13 @@ function bunyikanNokia(){
     o.start(t); o.stop(t + lama*0.9);
     osilator.push(o);
     t += lama;
+  });
+  [0.2, 0.45].forEach(jeda => {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'square'; o.frequency.value = 2000; g.gain.value = 0.07;
+    o.connect(g); g.connect(audio.destination);
+    o.start(t + jeda); o.stop(t + jeda + 0.12);
+    osilator.push(o);
   });
 }
 
@@ -425,6 +554,7 @@ k5.font = '24px sans-serif'; k5.fillText('WiFi + BT', 128, 160);
 const logamEsp = new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(cap), roughness:0.4, metalness:0.4});
 const papan = mat(0x17191c, 0.6), kuning = mat(0xf2c218);
 [-3.8, 3.8].forEach((cx, idx) => {
+tandai('esp'+(idx+1));
   const u = new THREE.Group();
   u.position.set(cx, 10.2, -3.32);
   if (idx === 1) u.rotation.z = Math.PI;   // papan kanan diputar 180°
@@ -457,6 +587,7 @@ const papan = mat(0x17191c, 0.6), kuning = mat(0xf2c218);
 });
 
 // Raspberry Pi 5 (8,5 x 5,6 cm) di bawah PCB
+tandai('pi');
 const capPi = document.createElement('canvas');
 capPi.width = capPi.height = 256;
 const k6 = capPi.getContext('2d');
@@ -480,6 +611,7 @@ add(balok(0.9,0.75,0.35,krom), -3.1,-2.55,0.25, pi);         // USB-C daya
 [-1.6,-0.2].forEach(x => add(balok(0.65,0.75,0.3,krom), x,-2.55,0.23, pi)); // micro HDMI
 
 // Kabel lurus dengan belokan siku
+tandai(null);
 function siku(titik, r, m, induk){
   const atas = new THREE.Vector3(0,1,0);
   for (let n = 1; n < titik.length; n++) {
@@ -502,42 +634,43 @@ function terminal(x,y,z,w,m=biru){
 }
 
 // Kabel USB lewat tepi box supaya tidak menutupi komponen
+tandai(null,['esp1','esp2','pi']);
 colokan(-6.9,10.7,-1.77,1.1,0.7); colokan(6.9,9.7,-1.77,1.1,0.7);
 colokan(4.65,0.15,-2.3,1.1,0.8); colokan(4.65,-1.5,-2.3,1.1,0.8);
+tandai(null,['esp1','pi']);
 siku([[-7.4,10.7,-1.77], [-9.5,10.7,-1.77], [-9.5,14.3,-1.77], [9.8,14.3,-1.77],
   [9.8,0.15,-1.77], [9.8,0.15,-2.3], [5.2,0.15,-2.3]], 0.2, karetHitam);
+tandai(null,['esp2','pi']);
 siku([[7.4,9.7,-1.77], [8.6,9.7,-1.77], [8.6,9.7,-2.3], [8.6,-1.5,-2.3], [5.2,-1.5,-2.3]], 0.2, karetHitam);
 
 // Adaptor Raspberry Pi
+tandai('adaptorPi');
 add(balok(3,3.6,2.8,putih), -6.4,-12,0.25);
+tandai(null,['adaptorPi','pi']);
 colokan(-6.4,-9.85,0.25,0.7,0.7); colokan(-3.6,-4.9,-3.15,0.8,1.1);
 siku([[-6.4,-9.6,0.25], [-6.4,-5.6,0.25], [-6.4,-5.6,-3.15], [-3.6,-5.6,-3.15], [-3.6,-5.1,-3.15]], 0.18, karetHitam);
 
 // Stepdown XL4015
-add(balok(5.4,2.3,0.16,pcbBiru), -0.8,-7,-3.5);
-[[-2.7,-7.6],[1.1,-6.4]].forEach(([x,y]) => add(silinder(0.55,1.2,perak), x,y,-2.85));
-add(silinder(0.8,0.7,gelap), -1.4,-7,-3.05);
-add(balok(1,1.2,0.4,hitam), 0,-6.8,-3.2);
-terminal(-3,-6.4,-3,0.9); terminal(1.4,-7.4,-3,0.9);
-
-// Adaptor 12 V -> IN stepdown
+tandai('adaptor12');
 add(balok(3,3.6,2.8,hitam), -2.45,-12,0.25);
-[[-0.22,merah],[0.22,hitam]].forEach(([d,m]) =>
-  siku([[-2.45+d,-10.2,0.25], [-2.45+d,-8.9+d,0.25], [-3+d,-8.9+d,0.25], [-3+d,-8.9+d,-2.6], [-3+d,-6.8,-2.6]], 0.11, m));
-
+tandai('adaptor6');
+add(balok(3,3.6,2.8,putih), 1.5,-12,0.25);   // adaptor 6 V pompa dosing
 // 3 MOSFET D4184 di pelat (tidak di PCB): terminal di atas, pin sinyal di bawah
 const mx = [3.4, 5.6, 7.8];
 mx.forEach((x,i) => {
+tandai('mosfet'+(i+1));
   add(balok(1.8,3.4,0.16,pcbBiru), x,-6.6,-3.5);
   terminal(x-0.45,-5.35,-3,0.85); terminal(x+0.45,-5.35,-3,0.85);
   [-0.45,0.45].forEach(dx => add(balok(0.65,0.65,0.25,hitam), x+dx,-6.6,-3.3));
   [-0.13,0.13].forEach(dx => add(silinder(0.08,0.45,perak), x+dx,-7.95,-3.2));
-  // OUT stepdown -> VIN
+  // adaptor 6 V -> VIN
+tandai(null,['adaptor6','mosfet'+(i+1)]);
   [[-0.2,merah,0],[0.2,hitam,0.3]].forEach(([d,m,t]) => {
-    siku([[1.4+d,-7.2,-2.6], [1.4+d,-4.2-t,-2.6], [1.4+d,-4.2-t,-1.8-t],
+    siku([[1.5+d,-10.2,0.25], [1.5+d,-9.3+d,0.25], [1.5+d,-9.3+d,-1.8-t], [1.5+d,-4.2-t,-1.8-t],
       [x-0.45+d,-4.2-t,-1.8-t], [x-0.45+d,-5.1,-1.8-t], [x-0.45+d,-5.1,-2.6]], 0.09, m);
   });
   // OUT -> terminal block motor di PCB
+tandai(null,['mosfet'+(i+1),'pompa'+(i+1)]);
   const tx = 1.9 + i*2.1;
   [[-0.14,merah],[0.14,hitam]].forEach(([d,m]) => {
     const t = 2.1 + i*0.3 + d;
@@ -546,6 +679,7 @@ mx.forEach((x,i) => {
   });
   terminal(tx,4.95,-2.8,1.1);
   // dioda 1N4007: garis perak (katoda) di sisi OUT+
+tandai('mosfet'+(i+1));
   const badan = silinder(0.22,0.75,hitam), garis = silinder(0.23,0.14,perak);
   badan.rotation.y = garis.rotation.y = Math.PI/2;
   add(badan, tx,6,-3); add(garis, tx-0.24,6,-3);
@@ -554,6 +688,7 @@ mx.forEach((x,i) => {
 
 // Jumper Dupont: pin J1 MOSFET -> header di lubang PCB -> ESP32 #1
 mx.forEach((x,i) => [[-0.13,kKuning],[0.13,hitam]].forEach(([d,m],j) => {
+tandai(null,['mosfet'+(i+1),'esp1']);
   const k = i*2+j, hx = 2 + k*0.6, lx = 9.5 - k*0.12, y0 = -8.7 - k*0.1, z = -0.3 - k*0.06;
   siku([[x+d,-8,-3], [x+d,y0,-3], [x+d,y0,z], [lx,y0,z], [lx,7.1,z], [hx,7.1,z], [hx,7.1,-2.7]], 0.08, m);
   add(silinder(0.09,0.9,perak), hx,7.1,-2.95);
@@ -565,6 +700,7 @@ mx.forEach((x,i) => [[-0.13,kKuning],[0.13,hitam]].forEach(([d,m],j) => {
 
 // PZEM-004T V4.0 di sisa PCB bagian bawah
 const kasus = new THREE.MeshStandardMaterial({color:0x35d6e8, roughness:0.15, transparent:true, opacity:0.3, depthWrite:false});
+tandai('pzem');
 add(balok(7,2.8,0.16,hijau), -3.2,5.55,-3.1);
 add(balok(7.4,3,1.3,kasus), -3.2,5.55,-2.6).castShadow = false;
 [-4.4,-3.4,-2.4].forEach(x => add(silinder(0.35,0.6,perak), x,4.9,-2.75));
@@ -574,21 +710,25 @@ tPzem.forEach(y => { add(balok(0.8,0.65,0.8,hijau), -6.5,y,-2.6); add(silinder(0
 add(balok(0.6,2,0.8,putih), 0.1,5.55,-2.6);
 
 // TTL PZEM -> ESP32 #2 lewat celah di antara kedua ESP32
-[[merah,'VIN'],[kKuning,'TX2'],[kHijau,'RX2'],[hitam,'GND']].forEach(([m,nama],k) => {
+tandai(null,['pzem','esp2']);
+[[merah,'3V3'],[kKuning,'TX2'],[kHijau,'RX2'],[hitam,'GND']].forEach(([m,nama],k) => {
   const [px,py] = pin(2, nama);
   const y = 6.2 - k*0.4, gx = 0.36 - k*0.22, z = -2 + k*0.12;
   siku([[0.4,y,-2.5], [gx+0.25,y,-2.5], [gx+0.25,y,z], [gx,y,z], [gx,py,z], [px,py,z], [px,py,-2.2]], 0.08, m);
 });
 
 // Cincin HCT (CT) di pelat kiri, lubangnya tegak
+tandai('hct');
 [[-8.6,-1.9,0.6,2.2],[-6.4,-1.9,0.6,2.2],[-7.5,-3.2,1.6,0.4],[-7.5,-0.6,1.6,0.4]].forEach(([x,z,w,d]) =>
   add(balok(w,2.4,d,hitam), x,-1,z-0.0));
+tandai(null,['hct','pzem']);
 [[-0.15,merah],[0.15,hitam]].forEach(([d,m],n) => {
   const y = tPzem[2+n], lx = -7.6 + d;
   siku([[lx,0.2,-3.2], [lx,3+d,-3.2], [lx,3+d,-2.6], [lx,y,-2.6], [-6.8,y,-2.6]], 0.08, m);
 });
 
 // AC 220 V: masuk dari bawah; L (coklat) menembus HCT, N (biru) tidak
+tandai(null,['pzem','hct','soket']);
 siku([[-0.5,-17,-1], [-0.5,-16,-1], [-7.5,-16,-1], [-7.5,-16,-1.9], [-7.5,2,-1.9],
   [-8.3,2,-1.9], [-8.3,tPzem[0],-1.9], [-6.8,tPzem[0],-1.9], [-6.8,tPzem[0],-2.3]], 0.2, coklat);
 siku([[0.5,-17,-1], [0.5,-16.4,-1], [-9.7,-16.4,-1], [-9.7,tPzem[1],-1], [-6.6,tPzem[1],-1], [-6.6,tPzem[1],-2.3]], 0.2, biru);
@@ -606,6 +746,7 @@ const tegak = (r,t,m,x,y,z) => add(new THREE.Mesh(new THREE.CylinderGeometry(r,r
   {gx:-2, y:-10.5, ph:true,  sinyal:kOranye}   // pH PO  -> GPIO34
 ].forEach(({gx,y,ph,sinyal}, i) => {
   // modul menempel di dinding (lebar ke arah depan-belakang)
+tandai(['tds1','tds2','ph'][i]);
   add(balok(0.16,3.2,4.2,ph ? hijau : pcbHitam), -11.7,y,0.5);
   [-0.6,0.8].forEach(z => add(balok(0.25,1.1,0.55,hitam), -11.5,y,z));
   if (ph) {
@@ -630,6 +771,7 @@ const tegak = (r,t,m,x,y,z) => add(new THREE.Mesh(new THREE.CylinderGeometry(r,r
   }
 
   // VCC, GND, sinyal -> ESP32 #1
+tandai(null,[['tds1','tds2','ph'][i],'esp1']);
   [merah,hitam,sinyal].forEach((w,j) => {
     const n = i*3 + j, x = -11.3 + n*0.1, yy = y + (j-1)*0.4;
     const [px,py] = pin(1, [ph ? 'VIN' : '3V3', 'GND', ['35','32','34'][i]][j]), atas = 8.55 + n*0.05, z = -2.2 + n*0.05;
@@ -640,6 +782,7 @@ const tegak = (r,t,m,x,y,z) => add(new THREE.Mesh(new THREE.CylinderGeometry(r,r
 });
 
 // Sensor udara AM2301 (DHT21) di luar dinding kiri
+tandai('am2301');
 add(balok(1.5,6,3,hitam), -13.25,5.6,0);
 add(balok(1.5,0.9,1.2,hitam), -13.25,8.95,0);                 // telinga baut
 for (let a = 0; a < 5; a++) [-0.8,0,0.8].forEach(z =>
@@ -648,6 +791,7 @@ siku([[-13.25,2.6,0], [-13.25,1.8,0], [-12.3,1.8,0]], 0.3, karetHitam);
 tegak(0.5,0.4,gelap, -12.6,1.8,0).rotation.z = Math.PI/2;     // gland dinding
 
 // Flow sensor YF-S201 di bawah box
+tandai('flow');
 tegak(0.85,0.8,hitam, 4,-17.9,2.5); tegak(0.6,0.7,gelap, 4,-18.6,2.5); tegak(0.75,0.4,gelap, 4,-16.9,2.5);
 const yf = new THREE.Group();
 yf.position.set(7,-24,2.5);
@@ -673,13 +817,16 @@ function keEsp(n, warna, awal){
   siku([...awal, [x,uy,uz], [x,uy,-4], [x,atas,-4], [x,atas,z], [px,atas,z], [px,py,z], [px,py,-2.4]], 0.07, warna);
   add(balok(0.2,0.22,0.5,karetHitam), px,py,-2.3);
 }
-[merah,kKuning,hitam].forEach((w,j) => {
+[merah,hitam,kKuning].forEach((w,j) => {
   const d = (j-1)*0.25;
+tandai(null,['am2301','esp1']);
   keEsp(9+j, w, [[-12.1,1.8+d,0], [-11,1.8+d,0]]);                         // AM2301
+tandai(null,['flow','esp1']);
   keEsp(12+j, w, [[4,-16.8,2.5+d], [4,-16.2+d,2.5+d], [4,-16.2+d,1+d]]);   // YF-S201
 });
 
 // Papan driver pilot lamp: PCB 5 x 7 cm di dinding dalam kanan
+tandai('driver');
 const drv = new THREE.Group();
 drv.position.set(11.8, -3, 0.5);
 drv.rotation.y = -Math.PI/2;   // x lokal = arah depan, z lokal = ke dalam box
@@ -718,20 +865,24 @@ titikTb.forEach(ty => {
 
 // GPIO23/19/13 + GND ESP32 #1 -> papan driver
 [[kHijau,'23',1.5],[kKuning,'19',-0.6],[merah,'13',-2.7],[hitam,'GND',2.7]].forEach(([w,nama,ly],k) => {
+tandai(null,['driver','esp1']);
   const [px,py] = pin(1, nama);
   const z = -0.75 - k*0.08, t = 7.55 - k*0.12, x = 10.3 + k*0.12, yy = -3 + ly - (k === 3 ? 0 : 0.1);
   siku([[px,py,-2.4], [px,py,z], [px,t,z], [x,t,z], [x,yy,z], [x,yy,-1.8], [11.5,yy,-1.8]], 0.07, w);
   add(balok(0.2,0.22,0.5,karetHitam), px,py,-2.3);
 });
-// 12 V dari adaptor (terminal IN stepdown) -> papan driver
+// 12 V dari adaptor -> papan driver
+tandai(null,['driver','adaptor12']);
 [[merah,-0.22],[hitam,0.22]].forEach(([w,d]) =>
-  siku([[-3+d,-6.4,-2.55], [-3+d,-6.4,-0.6], [-3+d,-8.8+d,-0.6], [11.4,-8.8+d,-0.6],
+  siku([[-2.45+d,-10.2,0.25], [-2.45+d,-8.8+d,0.25], [-2.45+d,-8.8+d,-0.6], [11.4,-8.8+d,-0.6],
     [11.4,-8.8+d,0.5+d*1.4], [11.4,-6.5,0.5+d*1.4]], 0.09, w));
+tandai('driver');
 siku([[1.9,3.05,1], [1.9,3.4,0.7], [0.3,3.4,0.2], [-0.3,-3.1,0.2]], 0.04, merah, drv);
 
 // Kabel pilot lamp di pintu: (+) bersama 12 V, (-) ke drain masing-masing
 const kabelLampu = [];
 [[-4.35,kHijau,1.35],[-9.35,kKuning,-0.75],[-14.35,merah,-2.85],[null,merah,3.05]].forEach(([x,w,ty],k) => {
+tandai(null,[['lampuH','lampuK','lampuM'][k]||'lampuH','driver'].concat(k===3?['lampuK','lampuM']:[]));
   const y = 11 + k*0.28;
   if (x !== null) {
     siku([[x-0.5,9,-4.1], [x-0.5,y,-4.1], [x-0.5,y,-1], [-1.2,y,-1]], 0.09, w, engsel);
@@ -752,9 +903,10 @@ function pin(papan, nama){
   return papan === 1 ? [-3.8+x, 10.2+y] : [3.8-x, 10.2-y];
 }
 const labelPin = [];
-const dipakai = {1:['VIN','3V3','GND','13','14','27','26','25','33','32','35','34','19','23'], 2:['VIN','GND','RX2','TX2']};
+const dipakai = {1:['18','21','22','VIN','3V3','GND','13','14','27','26','25','33','32','35','34','19','23'], 2:['VIN','3V3','GND','RX2','TX2','18','21','22']};
 [1,2].forEach(papanKe => ['VIN','GND','13','12','14','27','26','25','33','32','35','34','VN','VP','EN',
   '3V3','GND ','15','2','4','RX2','TX2','5','18','19','21','RX0','TX0','22','23'].forEach((teks,n) => {
+tandai('esp'+papanKe);
   const nama = teks.trim();
   let [x,y] = pin(papanKe, nama);
   if (teks === 'GND ') { x = pin(papanKe,'3V3')[0] + (papanKe === 1 ? 0.29 : -0.29); y = pin(papanKe,'3V3')[1]; }
@@ -775,6 +927,37 @@ const dipakai = {1:['VIN','3V3','GND','13','14','27','26','25','33','32','35','3
 }));
 
 // Garis dan label ukuran
+// Buzzer: (+) ke 5 V, (-) ke kolektor NPN, GPIO18 -> 1k -> basis, emitor ke GND
+[[1,0],[2,2.8]].forEach(([n,bz]) => {
+  const id = 'buzzer'+n;
+  tandai(id);
+  add(balok(0.5,0.9,0.9,hitam), 11.75,-7.6,bz);                 // NPN
+  add(balok(0.3,0.9,0.3,mat(0xd9b98a)), 11.75,-6.6,bz);         // resistor 1k
+  siku([[11.75,-8.05,bz], [11.75,-9.4,bz-0.4]], 0.07, biru);
+  tandai(null,[id,'esp'+n]);
+  [['18',kOranye,-6.15,bz],['GND',hitam,-7.6,bz-0.45],['VIN',merah,-9.4,bz+0.4]].forEach(([nama,w,y,z],j) => {
+    const [px,py] = pin(n,nama), k = (n-1)*3+j;
+    const zz = -1.1+k*0.06, ty = 13.7+k*0.16, x = 9.7+k*0.14;
+    siku([[px,py,-2.4], [px,py,zz], [px,ty,zz], [x,ty,zz], [x,y,zz], [x,y,z], [11.6,y,z]], 0.07, w);
+    add(balok(0.2,0.22,0.5,karetHitam), px,py,-2.3);
+  });
+});
+// LCD: VCC 5 V, GND, SDA GPIO21, SCL GPIO22
+const pinLcd = [['VIN',merah],['GND',hitam],['21',hijau],['22',kKuning]];
+pinLcd.forEach(([nama,w],k) => {                                 // LCD ESP32 #2, dinding kanan
+  tandai(null,['lcd2','esp2']);
+  const [px,py] = pin(2,nama), y = 4.95-k*0.25, z = -0.2-k*0.09, x = 10.5-k*0.14, ty = 12.3+k*0.16;
+  siku([[11,y,1+k*0.2], [x,y,1+k*0.2], [x,y,z], [x,ty,z], [px,ty,z], [px,py,z], [px,py,-2.4]], 0.07, w);
+  add(balok(0.2,0.22,0.5,karetHitam), px,py,-2.3);
+});
+const kabelLcd = pinLcd.map(([nama,w],k) => {                    // LCD ESP32 #1, di pintu
+  const x0 = -10.9+k*0.35, y = 3.2-k*0.25;
+  tandai(null,['lcd','esp1']);
+  siku([[x0,4.6,-1.2], [x0,y,-1.2], [-1.2,y,-1]], 0.07, w, engsel);
+  const grup = new THREE.Group(); box.add(grup);
+  return {grup, w, y, k, nama};
+});
+tandai(null);
 const dim = new THREE.Group();
 scene.add(dim);
 const garisMat = new THREE.LineBasicMaterial({color:0xd08a00});
@@ -849,14 +1032,20 @@ el.addEventListener('pointermove', e => {
 });
 el.addEventListener('pointerup', e => {
   pointers.delete(e.pointerId);
-  if (e.button !== 0 || gerak > 6 || pointers.size || detail) return;
+  if (e.button !== 0 || gerak > 6 || pointers.size) return;
   const ray = new THREE.Raycaster();
   ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1, -e.clientY/innerHeight*2+1), camera);
-  const kena = ray.intersectObject(box, true)[0];
-  for (let o = kena && kena.object; o; o = o.parent) {
-    if (o === engsel) { togglePintu(); break; }
-    if (o === saklar) { toggleSaklar(); break; }
-  }
+  const kena = ray.intersectObject(box, true).find(h => {
+    for (let o = h.object; o; o = o.parent) if (!o.visible) return false;
+    const m = h.object.material;
+    return !(m === hantu || (m.transparent && m.opacity < 0.2));
+  });
+  if (!kena) return tutupKartu();
+  const id = kena.object.userData.k;
+  if (id === 'saklar') toggleSaklar();
+  if (inspeksi && INFO[id]) return bukaKartu(id);
+  tutupKartu();
+  for (let o = kena.object; o; o = o.parent) if (o === engsel) { togglePintu(); break; }
 });
 el.addEventListener('pointercancel', e => pointers.delete(e.pointerId));
 el.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.08 : 0.92); }, {passive:false});
@@ -866,6 +1055,7 @@ let buka = false, proses = 0, auto = false;
 const btnPintu = document.getElementById('pintu');
 function togglePintu(){
   buka = !buka;
+  suaraPintu(buka);
   btnPintu.textContent = buka ? 'Tutup pintu' : 'Buka pintu';
 }
 btnPintu.onclick = togglePintu;
@@ -888,9 +1078,10 @@ document.getElementById('ukuran').onclick = function(){
   this.textContent = dim.visible ? 'Sembunyikan ukuran' : 'Tampilkan ukuran';
 };
 document.getElementById('menu').onclick = function(){
-  const tersembunyi = document.body.classList.toggle('sembunyi');
-  this.textContent = tersembunyi ? 'Menu' : 'Tutup';
-  this.setAttribute('aria-expanded', !tersembunyi);
+  const panel = document.getElementById('lainnya');
+  panel.hidden = !panel.hidden;
+  this.textContent = panel.hidden ? 'Lainnya' : 'Tutup';
+  this.setAttribute('aria-expanded', !panel.hidden);
 };
 
 let detail = false, fokusTarget = null;
@@ -902,7 +1093,9 @@ function arahkan(){
   setPutar(false);
 }
 pilihFokus.onchange = arahkan;
+document.getElementById('daya').onclick = toggleSaklar;
 document.getElementById('dalam').onclick = function(){
+  tutupKartu();
   detail = !detail;
   this.textContent = detail ? 'Tampilan luar' : 'Lihat dalam';
   this.setAttribute('aria-pressed', detail);
@@ -910,7 +1103,7 @@ document.getElementById('dalam').onclick = function(){
   document.body.classList.toggle('detail', detail);
   // pintu disembunyikan, dinding dibuat tembus pandang, label pin selalu di depan
   engsel.visible = !detail;
-  [...kabel, ...kabelLampu].forEach(k => k.grup.visible = !detail);
+  [...kabel, ...kabelLampu, ...kabelLcd].forEach(k => k.grup.visible = !detail);
   cat.transparent = detail; cat.opacity = detail ? 0.12 : 1; cat.depthWrite = !detail; cat.needsUpdate = true;
   labelPin.forEach(m => { m.material.depthTest = !detail; m.renderOrder = detail ? 10 : 0; });
   dim.visible = !detail;
@@ -932,6 +1125,113 @@ function resize(){
 addEventListener('resize', resize);
 resize();
 
+
+// ---------- Kartu komponen dan tampilan wiring ----------
+const INFO = {};
+const isi = (id, nama, ket, kabelnya=[], sudut=[0,1.5708]) => INFO[id] = {nama, ket, kabelnya, sudut};
+const kiri = [1.1,1.45], kanan = [-1.1,1.45];
+[['25','Nutrisi A'],['26','Nutrisi B'],['33','pH Down']].forEach(([gpio,nm], i) => {
+  const n = i+1;
+  isi('pompa'+n, 'Pompa '+nm, 'Pompa dosing 6 V.', ['(+) ke OUT+ MOSFET #'+n, '(-) ke OUT- MOSFET #'+n, 'Dioda flyback: garis (katoda) di sisi (+)']);
+  isi('mosfet'+n, 'MOSFET D4184 #'+n, 'Kanal '+nm+', aktif HIGH.', ['PWM ke GPIO'+gpio+' ESP32 #1', 'GND sinyal ke GND ESP32 #1', 'VIN+ / VIN- dari adaptor 6 V', 'OUT+ / OUT- ke pompa']);
+});
+[['lampuM','merah','13','pH Down','D3'],['lampuK','kuning','19','Nutrisi A','D2'],['lampuH','hijau','23','Nutrisi B','D1']].forEach(([id,w,gpio,nm,d]) =>
+  isi(id, 'Pilot lamp '+w, 'Indikator '+nm+', 12 V DC.', ['(+) ke +12 V adaptor', '(-) ke Drain IRLZ44N ('+d+')', 'GPIO'+gpio+' lewat 220 Ω ke Gate, 1 kΩ ke GND', 'Source ke GND bersama']));
+isi('esp1','ESP32 #1','Air, flow, dosing, dan lampu.', ['34 pH, 35 TDS 1, 32 TDS 2', '27 AM2301, 14 flow', '21 SDA, 22 SCL LCD', '18 buzzer', '25 / 26 / 33 pompa A / B / pH Down', '13 / 19 / 23 lampu merah / kuning / hijau']);
+isi('esp2','ESP32 #2','Monitor listrik.', ['16 (RX2) dari TX PZEM', '17 (TX2) ke RX PZEM', '21 SDA, 22 SCL LCD', '18 buzzer', '3V3 dan GND ke PZEM']);
+isi('pzem','PZEM-004T V4.0','Pengukur listrik.', ['5V PZEM ke 3V3, GND ke GND', 'TX ke GPIO16, RX ke GPIO17', 'Terminal 1 dan 2: AC 220 V (L dan N)', 'Terminal 3 dan 4: CT'], );
+isi('hct','CT (cincin arus)','Sensor arus PZEM.', ['Hanya kabel fasa L yang lewat cincin', 'Dua kabel ke terminal CT PZEM']);
+isi('tds1','Modul TDS #1','TDS Meter V1.0 dan probe.', ['VCC ke 3,3 V, GND ke GND', 'OUT ke GPIO35'], kiri);
+isi('tds2','Modul TDS #2','TDS Meter V1.0 dan probe.', ['VCC ke 3,3 V, GND ke GND', 'OUT ke GPIO32'], kiri);
+isi('ph','Modul pH PH-4502C','Dengan probe BNC.', ['V+ ke 5 V (VIN), G ke GND', 'PO ke GPIO34 (maks. 3,3 V)', 'DO dan TO tidak disambung'], kiri);
+isi('am2301','AM2301 / DHT21','Suhu dan kelembapan udara.', ['Merah ke 3,3 V, hitam ke GND', 'Kuning (DATA) ke GPIO27', 'Pull-up 4,7k-10k ke 3,3 V bila belum ada'], kiri);
+isi('flow','Flow sensor YF-S201','Pengukur aliran air.', ['Merah ke 5 V, hitam ke GND', 'Kuning (PULSE) ke GPIO14', 'Pull-up 4,7k-10k ke 3,3 V, bukan 5 V']);
+isi('driver','Driver pilot lamp','3 IRLZ44N, low-side switch.', ['Gate: GPIO13 / 19 / 23 lewat 220 Ω', '1 kΩ pull-down ke GND', 'Drain ke (-) lampu', 'Source dan adaptor 12 V (-) ke GND ESP32 #1'], kanan);
+isi('adaptor6','Adaptor 6 V','Daya pompa dosing, minimal 2 A.', ['+6 V / -6 V ke VIN+ / VIN- 3 MOSFET', '(-) digabung dengan GND ESP32 #1']);
+isi('adaptor12','Adaptor 12 V','Daya pilot lamp.', ['+12 V ke (+) 3 pilot lamp', '(-) digabung dengan GND ESP32 #1']);
+isi('adaptorPi','Adaptor Raspberry Pi','Dicolok ke stopkontak.', ['USB-C ke Raspberry Pi 5']);
+isi('pi','Raspberry Pi 5','Komputer pusat.', ['USB ke ESP32 #1 dan ESP32 #2', 'Daya dari adaptor USB-C']);
+isi('soket','Stopkontak 4 lubang','Sumber AC untuk adaptor.', ['L dan N dari jalur AC 220 V']);
+isi('pcb','PCB bolong 15 × 9 cm','Dudukan ESP32 dan PZEM.');
+isi('lcd','LCD I2C ESP32 #1','LCD 16x2 di pintu.', ['VCC ke 5 V, GND ke GND', 'SDA ke GPIO21, SCL ke GPIO22']);
+isi('lcd2','LCD I2C ESP32 #2','LCD 16x2 monitor listrik.', ['VCC ke 5 V, GND ke GND', 'SDA ke GPIO21, SCL ke GPIO22'], kanan);
+isi('saklar','Saklar ON/OFF','Menyalakan dan mematikan simulasi.', [], kanan);
+[1,2].forEach(n => isi('buzzer'+n, 'Buzzer ESP32 #'+n, 'Buzzer pasif dengan transistor NPN.', ['(+) ke 5 V', '(-) ke Collector NPN', 'GPIO18 lewat 1 kΩ ke Base', 'Emitter ke GND'], kanan));
+
+const hantu = new THREE.MeshBasicMaterial({color:0x8a9490, transparent:true, opacity:0.05, depthWrite:false});
+const kartu = document.getElementById('kartu'), panah = document.getElementById('panah');
+const tombolLihat = document.getElementById('lihat'), daftar = kartu.querySelector('ul');
+let waktuBuka = 0, dipilih = null, wiringAktif = null, meshPilih = [], ukuranTampil = true;
+function semuaMesh(f){ box.traverse(o => { if (o.isMesh) f(o); }); }
+function redupkan(id){
+  const tampil = new Set([id]);
+  if (id) semuaMesh(o => { if (o.userData.w && o.userData.w.includes(id)) o.userData.w.forEach(x => tampil.add(x)); });
+  semuaMesh(o => {
+    const terang = !id || o.userData.k === id || tampil.has(o.userData.k) || (o.userData.w && o.userData.w.includes(id));
+    if (!terang && !o.userData.asli) { o.userData.asli = o.material; o.material = hantu; }
+    else if (terang && o.userData.asli) { o.material = o.userData.asli; delete o.userData.asli; }
+  });
+}
+function tampilPintuKabel(v){ engsel.visible = v; [...kabel, ...kabelLampu, ...kabelLcd].forEach(k => k.grup.visible = v); }
+function tutupWiring(){
+  if (!wiringAktif) return;
+  wiringAktif = null; redupkan(null);
+  tampilPintuKabel(!detail); dim.visible = ukuranTampil;
+  daftar.hidden = true; tombolLihat.textContent = 'Lihat wiring';
+  fokusTarget = detail ? {pos:new THREE.Vector3(0,1,-2), d:75} : {pos:new THREE.Vector3(0,2,2), d:118};
+}
+function bukaKartu(id){
+  tutupWiring();
+  dipilih = id;
+  const d = INFO[id];
+  kartu.querySelector('h2').textContent = d.nama;
+  kartu.querySelector('p').textContent = d.ket;
+  daftar.innerHTML = d.kabelnya.map(t => '<li>'+t+'</li>').join('');
+  daftar.hidden = true;
+  tombolLihat.textContent = d.kabelnya.length ? 'Lihat wiring' : 'Wiring belum digambar';
+  tombolLihat.disabled = !d.kabelnya.length;
+  meshPilih = []; semuaMesh(o => { if (o.userData.k === id) { o.geometry.computeBoundingBox(); meshPilih.push(o); } });
+  kartu.hidden = false; kartu.style.visibility = 'hidden'; panah.removeAttribute('hidden');
+  waktuBuka = performance.now();
+}
+function tutupKartu(){
+  tutupWiring(); dipilih = null; kartu.hidden = true; panah.setAttribute('hidden','');
+}
+document.getElementById('tutupKartu').onclick = tutupKartu;
+document.getElementById('inspeksi').onclick = function(){
+  inspeksi = !inspeksi;
+  this.textContent = inspeksi ? 'Inspeksi: nyala' : 'Inspeksi: mati';
+  this.setAttribute('aria-pressed', inspeksi);
+  if (!inspeksi) tutupKartu();
+};
+tombolLihat.onclick = () => {
+  if (wiringAktif) return tutupWiring();
+  wiringAktif = dipilih; ukuranTampil = dim.visible; dim.visible = false;
+  tampilPintuKabel(true); redupkan(dipilih);
+  daftar.hidden = false; tombolLihat.textContent = 'Tutup wiring';
+  const kotak = new THREE.Box3();
+  box.updateMatrixWorld(true);
+  semuaMesh(o => { if (o.userData.k === dipilih || (o.userData.w && o.userData.w.includes(dipilih))) kotak.expandByObject(o); });
+  const s = kotak.getSize(new THREE.Vector3()), [t,p] = INFO[dipilih].sudut;
+  fokusTarget = {pos:kotak.getCenter(new THREE.Vector3()), d:Math.max(30, Math.max(s.x,s.y,s.z)*2.2)};
+  tujuan = {t: theta + Math.atan2(Math.sin(t-theta), Math.cos(t-theta)), p};
+  setPutar(false);
+};
+function gambarPanah(){
+  if (!dipilih) return;
+  const kotak = new THREE.Box3(), b = new THREE.Box3();
+  meshPilih.forEach(o => kotak.union(b.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)));
+  const v = kotak.getCenter(new THREE.Vector3()).project(camera);
+  const x = (v.x+1)/2*innerWidth, y = (1-v.y)/2*innerHeight, r = kartu.getBoundingClientRect();
+  const garis = panah.querySelector('line');
+  const x1 = Math.min(r.right, Math.max(r.left, x)), y1 = Math.min(r.bottom, Math.max(r.top, y));
+  // garis tumbuh dari komponen (0,35 detik), sesudah sampai baru card muncul
+  const maju = Math.min(1, (performance.now() - waktuBuka)/350);
+  garis.setAttribute('x1', x); garis.setAttribute('y1', y);
+  garis.setAttribute('x2', x + (x1-x)*maju); garis.setAttribute('y2', y + (y1-y)*maju);
+  if (maju === 1) kartu.style.visibility = '';
+}
+
 const clock = new THREE.Clock();
 (function animate(){
   requestAnimationFrame(animate);
@@ -951,6 +1251,7 @@ const clock = new THREE.Clock();
   engsel.rotation.y = ayun*ayun*(3-2*ayun)*2.1;
 
   aturKabel();
+  animasiLampu();
   animasiLcd(dt);
   animasiPzem(dt);
   if (fokusTarget) {
@@ -964,6 +1265,7 @@ const clock = new THREE.Clock();
     target.z + jarak*Math.sin(phi)*Math.cos(theta));
   camera.lookAt(target);
   renderer.render(scene, camera);
+  gambarPanah();
 })();
 </script>
 </body>
