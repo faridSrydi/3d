@@ -116,6 +116,41 @@
   #dasbor .ubah.rb{right:0;bottom:0;width:24px;height:24px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,#1f9a55 50%);border-radius:0 0 100% 0}
   #dasbor .web .ubah.rb{border-radius:0 0 12px 0}
   #dasbor .hp .ubah.rb{border-radius:0 0 24px 0}
+  /* dashboard ringkas */
+  #dasbor section{font-size:9.5px}
+  #dasbor .web{width:300px;height:min(390px,58%)}
+  #dasbor .hp{width:196px;height:min(470px,calc(100% - 160px))}
+  #dasbor header2{padding:6px 34px 6px 12px;font-size:9px}
+  #dasbor .web h3{padding:8px 12px;font-size:12px}
+  #dasbor .kepala{padding:5px 12px 8px}
+  #dasbor .kepala h3{font-size:11.5px}
+  #dasbor small{font-size:8px}
+  #dasbor .bar{font-size:8px;padding-top:4px}
+  #dasbor .x{width:20px;height:20px;font-size:13px}
+  #dasbor button{font-size:9px;padding:5px 3px;border-radius:8px}
+  #dasbor .x{padding:0;border-radius:50%}
+  #dasbor .isi{padding:0 7px}
+  #dasbor .status,#dasbor .web .status{margin:5px 0 1px;padding:4px 8px;font-size:8.5px;border-radius:9px}
+  #dasbor .tab{margin:4px 0;padding:2px}
+  #dasbor .hp .tab{margin:0 -7px;padding:5px 6px 7px}
+  #dasbor .grid{gap:4px;margin-top:4px}
+  #dasbor .nilai,#dasbor .baris{padding:4px 7px;border-radius:9px}
+  #dasbor .nilai{border-top-width:2px}
+  #dasbor .nilai b{font-size:13px}
+  #dasbor .grafik{margin-top:4px}
+  #dasbor .grafik svg{height:26px}
+  #dasbor p[data-k="komponen"]{font-size:8px;margin-top:4px}
+  #dasbor .baris{gap:6px;margin-bottom:4px}
+  #dasbor .baris button{padding:5px 8px}
+  #dasbor label{margin:5px 0;padding:5px 8px;border-radius:9px}
+  #dasbor .aksi{margin:4px 0;gap:4px}
+  #dasbor li{font-size:8.5px;padding:3px 6px;margin-bottom:3px}
+  @media (max-width:900px){
+    #dasbor .web{width:auto;height:46%}
+    #dasbor .hp{left:calc(50% - 98px);width:196px;height:min(440px,58%)}
+  }
+  #sembunyi{position:fixed;left:10px;top:42px;font-size:11px;padding:5px 8px}
+  nav[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -172,7 +207,7 @@
 <script>
 function namai(b, teks){ b.title = teks; b.setAttribute('aria-label', teks); }
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(35, innerWidth/innerHeight, 1, 1000);
+const camera = new THREE.PerspectiveCamera(35, innerWidth/innerHeight, 1, 3000);
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
@@ -1097,7 +1132,7 @@ let theta = 0.5, phi = 1.4, jarak = 142, tujuan = null;
 const pointers = new Map();
 let gerak = 0, cubit = 0;
 const el = renderer.domElement;
-const zoom = f => jarak = Math.min(320, Math.max(8, jarak*f));
+const zoom = f => { fokusTarget = null; jarak = Math.min(sim.aktif ? 900 : 320, Math.max(8, jarak*f)); };
 const jarakJari = () => { const [a,b] = [...pointers.values()]; return Math.hypot(a.x-b.x, a.y-b.y); };
 
 // Geser pandangan: klik kanan + seret (di HP: geser dengan dua jari)
@@ -1728,6 +1763,15 @@ const clock = new THREE.Clock();
   tandaiAktif('ukuran', dim.visible);
   tandaiAktif('putar', auto);
 })();
+</script>
+<button id="sembunyi" type="button" aria-expanded="true">Sembunyikan tombol</button>
+<script>
+document.getElementById('sembunyi').onclick = function(){
+  const nav = document.querySelector('nav');
+  nav.hidden = !nav.hidden;
+  this.textContent = nav.hidden ? 'Tampilkan tombol' : 'Sembunyikan tombol';
+  this.setAttribute('aria-expanded', !nav.hidden);
+};
 </script>
 </body>
 </html>
