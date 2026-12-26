@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Box Panel Outdoor 25 × 35 × 12 cm</title>
+<title>UNUSIA SMART GREEN HOUSE</title>
 <style>
   :root{--bg:#e4e6e3;--ink:#23282a;--btn:#fff;--line:#b9beb8;--accent:#8a5a00}
   @media (prefers-color-scheme:dark){:root{--bg:#1d2224;--ink:#e8ebe6;--btn:#2b3235;--line:#4a5356;--accent:#ffc247}}
   html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif}
   canvas{display:block;touch-action:none;cursor:grab}
   header{position:fixed;top:14px;left:16px;right:16px;pointer-events:none}
-  h1{font-size:18px;margin:0 0 4px}
+  h1{font-size:16px;margin:0;text-align:center}
   p{font-size:13px;margin:0;line-height:1.5}
   nav{position:fixed;left:0;right:0;bottom:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 8px}
   button,select{font:inherit;font-size:13px;padding:7px 11px;border:1px solid var(--line);border-radius:6px;background:var(--btn);color:var(--ink);cursor:pointer}
@@ -18,7 +18,7 @@
   nav{flex-direction:column;align-items:center}
   .utama,#lainnya{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
   #lainnya[hidden]{display:none}
-  .utama button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+  button.ikon[aria-pressed="true"],button.ikon[aria-expanded="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
   .detail header{display:none}
   #panah{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
   #kartu{position:fixed;right:8px;top:90px;width:210px;max-height:45%;overflow:auto;box-sizing:border-box;padding:8px 10px;background:var(--btn);border:1px solid var(--accent);border-radius:8px;font-size:10px}
@@ -27,19 +27,20 @@
   #kartu p{font-size:10px;line-height:1.35}
   #kartu ul{padding-left:14px;margin:5px 0;line-height:1.35}
   #kartu button{font-size:10px;padding:3px 7px;margin:6px 4px 0 0}
-  @media (max-width:640px){#kartu{left:auto;top:auto;bottom:110px;width:min(200px,58vw);max-height:30%}}
+  @media (max-width:640px){#kartu{left:auto;top:auto;bottom:74px;width:min(200px,58vw);max-height:30%}}
+  button.ikon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:52px;height:48px;padding:0;border-radius:10px;font-size:10px}
+  button.ikon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
 <header>
-  <h1>Box panel outdoor</h1>
-  <p>Lebar 25 cm, tinggi 35 cm, dalam 12 cm, atap 30 × 17 cm<br>Seret untuk memutar, klik kanan + seret untuk menggeser, scroll/cubit untuk zoom, klik pintu untuk buka-tutup, aktifkan inspeksi lalu klik komponen untuk info dan wiring</p>
+  <h1>UNUSIA SMART GREEN HOUSE</h1>
 </header>
 <nav>
   <div id="lainnya" hidden>
-    <button id="ukuran">Sembunyikan ukuran</button>
-    <button id="putar">Putar</button>
-    <button id="dalam" aria-pressed="false">Lihat dalam</button>
+    <button id="ukuran" class="ikon" title="Ukuran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v8H3zM7 8v3M11 8v4M15 8v3"/></svg><span>Ukuran</span></button>
+    <button id="putar" class="ikon" title="Putar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M19 3v4h-4"/></svg><span>Putar</span></button>
+    <button id="dalam" aria-pressed="false" class="ikon" title="Dalam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6zM12 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5z"/></svg><span>Dalam</span></button>
     <select id="fokus" aria-label="Fokus bagian dalam" hidden>
     <option value="0,1,-2,75,0,1.5708">Semua isi box</option>
     <option value="-3.8,10.2,-2,13,0,1.5708">ESP32 #1 (pin)</option>
@@ -60,10 +61,10 @@
   </select>
   </div>
   <div class="utama">
-    <button id="daya" aria-pressed="false">Alat: mati</button>
-    <button id="pintu">Buka pintu</button>
-    <button id="inspeksi" aria-pressed="false">Inspeksi: mati</button>
-    <button id="menu" aria-expanded="false">Lainnya</button>
+    <button id="daya" aria-pressed="false" class="ikon" title="Alat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M7 6.3a8 8 0 1 0 10 0"/></svg><span>Alat</span></button>
+    <button id="pintu" class="ikon" title="Pintu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h12v17M4 21h16M15 12h.01"/></svg><span>Pintu</span></button>
+    <button id="inspeksi" aria-pressed="false" class="ikon" title="Inspeksi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20"/></svg><span>Inspeksi</span></button>
+    <button id="menu" aria-expanded="false" class="ikon" title="Lainnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>Lainnya</span></button>
   </div>
 </nav>
 <svg id="panah" hidden aria-hidden="true">
@@ -76,6 +77,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+function namai(b, teks){ b.title = teks; b.setAttribute('aria-label', teks); }
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(35, innerWidth/innerHeight, 1, 1000);
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
@@ -442,7 +444,7 @@ function toggleSaklar(){
   clearTimeout(tunda); hentikanBunyi(); mulaiLampu = null;
   [0,1,2].forEach(i => setLampu(i, false));
   const tb = document.getElementById('daya');
-  tb.textContent = nyala ? 'Alat: nyala' : 'Alat: mati';
+  namai(tb, nyala ? 'Alat: nyala' : 'Alat: mati');
   tb.setAttribute('aria-pressed', nyala);
   if (!nyala) return setAlat(false);
   tunda = setTimeout(() => { setAlat(true); waktuLcd = 0; bunyikanNokia(); mulaiLampu = performance.now() + 50; }, 350);
@@ -1055,15 +1057,16 @@ let buka = false, proses = 0, auto = false;
 const btnPintu = document.getElementById('pintu');
 function togglePintu(){
   buka = !buka;
+  btnPintu.setAttribute('aria-pressed', buka);
   suaraPintu(buka);
-  btnPintu.textContent = buka ? 'Tutup pintu' : 'Buka pintu';
+  namai(btnPintu, buka ? 'Tutup pintu' : 'Buka pintu');
 }
 btnPintu.onclick = togglePintu;
 const btnPutar = document.getElementById('putar');
 const pilih = document.getElementById('tampilan');
 function setPutar(v){
   auto = v;
-  btnPutar.textContent = v ? 'Berhenti' : 'Putar';
+  namai(btnPutar, v ? 'Berhenti' : 'Putar');
 }
 pilih.onchange = () => {
   const [t, p] = pilih.value.split(',').map(Number);
@@ -1075,12 +1078,12 @@ pilih.onchange = () => {
 btnPutar.onclick = () => { tujuan = null; setPutar(!auto); };
 document.getElementById('ukuran').onclick = function(){
   dim.visible = !dim.visible;
-  this.textContent = dim.visible ? 'Sembunyikan ukuran' : 'Tampilkan ukuran';
+  namai(this, dim.visible ? 'Sembunyikan ukuran' : 'Tampilkan ukuran');
 };
 document.getElementById('menu').onclick = function(){
   const panel = document.getElementById('lainnya');
   panel.hidden = !panel.hidden;
-  this.textContent = panel.hidden ? 'Lainnya' : 'Tutup';
+  namai(this, panel.hidden ? 'Lainnya' : 'Tutup');
   this.setAttribute('aria-expanded', !panel.hidden);
 };
 
@@ -1097,7 +1100,7 @@ document.getElementById('daya').onclick = toggleSaklar;
 document.getElementById('dalam').onclick = function(){
   tutupKartu();
   detail = !detail;
-  this.textContent = detail ? 'Tampilan luar' : 'Lihat dalam';
+  namai(this, detail ? 'Tampilan luar' : 'Lihat dalam');
   this.setAttribute('aria-pressed', detail);
   pilihFokus.hidden = !detail;
   document.body.classList.toggle('detail', detail);
@@ -1107,7 +1110,7 @@ document.getElementById('dalam').onclick = function(){
   cat.transparent = detail; cat.opacity = detail ? 0.12 : 1; cat.depthWrite = !detail; cat.needsUpdate = true;
   labelPin.forEach(m => { m.material.depthTest = !detail; m.renderOrder = detail ? 10 : 0; });
   dim.visible = !detail;
-  document.getElementById('ukuran').textContent = detail ? 'Tampilkan ukuran' : 'Sembunyikan ukuran';
+  namai(document.getElementById('ukuran'), detail ? 'Tampilkan ukuran' : 'Sembunyikan ukuran');
   if (detail) { pilihFokus.selectedIndex = 0; pilihFokus.value = pilihFokus.options[0].value; arahkan(); }
   else {
     fokusTarget = {pos: new THREE.Vector3(0,2,2), d: 118};
@@ -1200,7 +1203,7 @@ function tutupKartu(){
 document.getElementById('tutupKartu').onclick = tutupKartu;
 document.getElementById('inspeksi').onclick = function(){
   inspeksi = !inspeksi;
-  this.textContent = inspeksi ? 'Inspeksi: nyala' : 'Inspeksi: mati';
+  namai(this, inspeksi ? 'Inspeksi: nyala' : 'Inspeksi: mati');
   this.setAttribute('aria-pressed', inspeksi);
   if (!inspeksi) tutupKartu();
 };
@@ -1232,6 +1235,10 @@ function gambarPanah(){
   if (maju === 1) kartu.style.visibility = '';
 }
 
+function tandaiAktif(id, v){
+  const b = document.getElementById(id);
+  if (b.getAttribute('aria-pressed') !== String(v)) b.setAttribute('aria-pressed', v);
+}
 const clock = new THREE.Clock();
 (function animate(){
   requestAnimationFrame(animate);
@@ -1266,6 +1273,8 @@ const clock = new THREE.Clock();
   camera.lookAt(target);
   renderer.render(scene, camera);
   gambarPanah();
+  tandaiAktif('ukuran', dim.visible);
+  tandaiAktif('putar', auto);
 })();
 </script>
 </body>
