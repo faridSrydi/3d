@@ -1853,6 +1853,8 @@ body.main-game header,body.main-game nav,body.main-game #dasbor,body.main-game #
 #game button.ik2{width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center}
 #game button.on{background:#1d8a4a}
 #game #gBawa{left:10px;top:calc(10px + env(safe-area-inset-top,0px))}
+#game #gInfo{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;width:min(300px,calc(100vw - 250px));max-height:min(58%,260px)}
+@media (orientation:portrait){#game #gInfo{top:calc(64px + env(safe-area-inset-top,0px));width:min(320px,88vw);max-height:42%}}
 #gKeluar{right:10px;top:calc(10px + env(safe-area-inset-top,0px))}
 #gJoy{left:22px;bottom:30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid #fff}
 #gJoy div{left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:#fff;pointer-events:none}
@@ -1864,7 +1866,7 @@ body.main-game header,body.main-game nav,body.main-game #dasbor,body.main-game #
  <div class="p" id="gStat"></div><div id="gBidik"></div><div class="p" id="gTip" hidden></div>
  <div class="p" id="gKeys">WASD / panah: jalan · Shift: lari<br>Klik benda: buka / pakai · geser: melihat<br>E: aksi · V: ganti kamera<br>O: saklar · P: pompa · 1/2/3: dosing · Esc: keluar</div>
  <div class="p" id="gBawa" hidden></div>
- <div id="gInfo" hidden><b></b><div style="position:static" id="gKet"></div><button id="gAct"></button><button id="gTutup">Tutup</button></div>
+ <div id="gInfo" hidden><b></b><div style="position:static" id="gKet"></div><button id="gAct"></button><button id="gZoom">Zoom</button><button id="gTutup">Tutup</button></div>
  <button id="gPenuh" class="ik2" title="Layar penuh" aria-label="Layar penuh"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
  <button id="gKeluar" class="ik2" title="Keluar game" aria-label="Keluar game"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></button>
  <div id="gJoy"><div></div></div><button id="gAksi">Aksi</button><button id="gLari" class="ik2" title="Lari" aria-label="Lari"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4.5h.01M7 9l4-1 3 4 4 1M11 8l-2 7 4 3-1 3M9 15l-4 3"/></svg></button><button id="gKam" class="ik2" title="Kamera" aria-label="Kamera"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7z"/></svg></button>
@@ -1888,7 +1890,8 @@ const JENIS={selada:{nama:'Selada',w:[0x78c341,0x5fae32,0x93d455],l:1.25,p:1,n:1
 function tanamanBaru(j){if(!geoDaun){geoDaun=new T.PlaneGeometry(.11,.15,6,6);const q=geoDaun.attributes.position;for(let i=0;i<q.count;i++){const a=q.getX(i),b=q.getY(i)+.075,w=Math.sin(Math.PI*Math.min(.95,b/.15*.8+.1));q.setXYZ(i,a*w*1.3,b,a*a*9+b*b*2.2+Math.sin(b*140+a*90)*.006);}geoDaun.computeVertexNormals();}
  const d=JENIS[j],g=new T.Group();for(let i=0;i<d.n;i++){const h=new T.Group();h.rotation.order='YXZ';h.rotation.set(d.t+i*.07,i*2.4,0);g.add(h);const tg=d.batang?.07:0;if(tg)pasang(new T.CylinderGeometry(.008,.015,tg,6),m(d.batang),0,tg/2,0,h);const daun=pasang(geoDaun,m(d.w[i%3],{side:T.DoubleSide}),0,tg,0,h);daun.scale.set(d.l*(.7+i*.03),d.p*(.7+i*.03),1);}return g;}
 const namaBawa=()=>(bawa.s<1?'bibit ':'')+JENIS[bawa.jenis].nama.toLowerCase();
-function pegang(x){bawa=x;if(genggam){sc.remove(genggam);genggam=null;}if(x){genggam=tanamanBaru(x.jenis);genggam.scale.setScalar(.3+.9*x.s);sc.add(genggam);}const e=$('gBawa');e.hidden=!x;if(x)e.textContent='Membawa '+namaBawa();klikSaklar();}
+function pegang(x){bawa=x;if(genggam){sc.remove(genggam);genggam=null;}if(x){genggam=new T.Group();const t=tanamanBaru(x.jenis);t.scale.setScalar(.3+.9*x.s);t.position.y=.06;genggam.add(t);pasang(new T.CylinderGeometry(.11,.08,.11,16),m(0x222622),0,0,0,genggam);
+  const tg=genggam.tangan=new T.Group();genggam.add(tg);[-1,1].forEach(a=>{batang([a*.3,-.22,.3],[a*.13,-.02,.02],.035,0x2e7d4f,tg);bola(.045,0xc68a5e,a*.12,0,0,tg);[-.03,0,.03].forEach(z=>batang([a*.12,-.02,z],[a*.05,-.06,z],.012,0xc68a5e,tg));});sc.add(genggam);}const e=$('gBawa');e.hidden=!x;if(x)e.textContent='Membawa '+namaBawa();klikSaklar();}
 function buatSlot(x,y,z,panenan){const h=new T.Group();h.position.set(x,y,z);sc.add(h);pasang(new T.CylinderGeometry(.06,.05,.05,14),m(0x222622),0,-.01,0,h);pasang(new T.BoxGeometry(.22,.2,.3),new T.MeshBasicMaterial({visible:false}),0,.08,0,h);
  const S={h,isi:null,panenan};S.taruh=(j,s)=>{const mesh=tanamanBaru(j);mesh.scale.setScalar(.3+.9*s);h.add(mesh);S.isi={jenis:j,s,mesh};};
  aksi(h,()=>bawa?'Letakkan di sini':!S.isi?'Lubang tanam kosong':S.isi.s>=1?'Ambil tanaman':'Belum siap dipindah',()=>{
@@ -1956,6 +1959,8 @@ function buatOrang(){const o=orangTani=new T.Group();sc.add(o);const sendi=(p,x,
  const k=o.kepala=sendi(badan,0,.72,0);bola(.14,KULIT,0,0,0,k);bola(.028,KULIT,0,-.015,.14,k);
  o.mata=[-.05,.05].map(x=>{const e=sendi(k,x,.025,.122);bola(.028,0xffffff,0,0,0,e);bola(.014,0x1a1008,0,0,.023,e);kotak(.06,.012,.02,0x2a1a10,x,.072,.128,k);return e;});
  kotak(.07,.014,.01,0x8a3b32,0,-.065,.125,k);pasang(new T.ConeGeometry(.3,.15,24),m(0xd9b45a),0,.17,0,k);}
+function suaraLangkah(kerikil){if(!sfx)return;if(!desis){desis=sfx.createBuffer(1,sfx.sampleRate*.12,sfx.sampleRate);const d=desis.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);}
+ const src=sfx.createBufferSource(),f=sfx.createBiquadFilter(),v=sfx.createGain();src.buffer=desis;src.playbackRate.value=.85+Math.random()*.3;f.type='lowpass';f.frequency.value=kerikil?2600:900;v.gain.value=.45;src.connect(f);f.connect(v);v.connect(sfx.destination);src.start();}
 function suaraMulai(){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=sfx||(sfx=new A());c.resume();const t=c.currentTime,out=c.createDynamicsCompressor();out.connect(c.destination);
  const nada=(f,mulaiPada,lama,jenis,vol,akhir)=>{const o=c.createOscillator(),g=c.createGain(),w=t+mulaiPada;o.type=jenis;o.frequency.setValueAtTime(f,w);if(akhir)o.frequency.exponentialRampToValueAtTime(akhir,w+lama);g.gain.setValueAtTime(.001,w);g.gain.exponentialRampToValueAtTime(vol,w+.02);g.gain.exponentialRampToValueAtTime(.001,w+lama);o.connect(g);g.connect(out);o.start(w);o.stop(w+lama+.05);};
  nada(55,0,.9,'sawtooth',.18,440);[0,.3,.6,.9,1.05].forEach(w=>nada(150,w,.25,'sine',.6,40));
@@ -1968,7 +1973,7 @@ const kena=(x,z)=>(sudut<1.6?halang.concat([[-.6,.6,-.04,.1]]):halang).some(([a,
 const ray=new T.Raycaster();let sasaran=null;
 function cari(){const mata=new T.Vector3(pos.x,1.6,pos.z),arah=new T.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));ray.set(mata,arah);ray.far=2.8;
  const h=ray.intersectObjects(bisa,true)[0];let o=h&&h.object;while(o&&!o.userData.a)o=o.parent;return o?o.userData.a:null;}
-let fokus=null,akhir=null,zf=0,salinan,grupG;
+let zoomOn=false,zoomK=1,cubit=null,langkah=0,desis,fokus=null,akhir=null,zf=0,salinan,grupG;
 const pakai=()=>{if(mulai)ketukBenda(innerWidth/2,innerHeight/2);};
 function loop(t){if(!aktif)return;requestAnimationFrame(loop);const dt=Math.min(.05,(t-lalu)/1000||0);lalu=t;waktu+=dt;sisaPesan-=dt;
  let maju=(tombol.KeyW||tombol.ArrowUp?1:0)-(tombol.KeyS||tombol.ArrowDown?1:0)-joy.y,sam=(tombol.KeyD||tombol.ArrowRight?1:0)-(tombol.KeyA||tombol.ArrowLeft?1:0)+joy.x;
@@ -1982,9 +1987,10 @@ function loop(t){if(!aktif)return;requestAnimationFrame(loop);const dt=Math.min(
  o.pinggul.position.y=.88+Math.abs(Math.cos(fase))*.05*gaya+Math.sin(waktu*2)*.004;
  o.kaki.forEach((l,i)=>{const f=fase+i*Math.PI;l.paha.rotation.x=-Math.sin(f)*.6*gaya;l.lutut.rotation.x=Math.max(0,Math.cos(f))*1.1*gaya;});
  o.lengan.forEach((l,i)=>{const f=fase+i*Math.PI;l.bahu.rotation.set(Math.sin(f)*.55*gaya,0,i?.07:-.07);l.siku.rotation.x=-.15-(.5-.5*Math.sin(f))*.6*gaya;});
+ if(bawa)o.lengan.forEach((l,i)=>{l.bahu.rotation.set(-.5,0,i?-.22:.22);l.siku.rotation.x=-1.1;});
  o.badan.rotation.set(.09*gaya,Math.sin(fase)*.09*gaya,0);o.kepala.rotation.y=-Math.sin(fase)*.07*gaya+Math.sin(waktu*.7)*.15*(1-gaya);
  o.mata.forEach(e=>e.scale.y=waktu%3.5<.12?.1:1);
- cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.8?80:65;cam.updateProjectionMatrix();cam.rotation.set(pitch,yaw,0,'YXZ');
+ cam.aspect=innerWidth/innerHeight;cam.fov=(cam.aspect<.8?80:65)/zoomK;cam.updateProjectionMatrix();cam.rotation.set(pitch,yaw,0,'YXZ');
  if(!mulai){cam.position.set(0,1.75,cam.aspect<.8?7:4.8);cam.rotation.set(0,0,0);}
  else{cam.position.set(pos.x,1.6+(jalan&&orang===1?Math.abs(Math.cos(fase))*.035:0),pos.z);if(orang===3){cam.translateZ(2.2);cam.position.y=Math.max(.4,cam.position.y+.25);}}
  sim.suhu=28+Math.sin(sim.t/20);aturKabel();animasiLampu();animasiLcd(dt);animasiPzem(dt);animasiHidro(dt);
@@ -1994,8 +2000,9 @@ function loop(t){if(!aktif)return;requestAnimationFrame(loop);const dt=Math.min(
  const tip=sisaPesan>0?teksPesan:'';$('gTip').hidden=!tip;$('gTip').textContent=tip;
   proses=Math.min(1,Math.max(0,proses+(btnPintu.getAttribute('aria-pressed')==='true'?dt:-dt)/1.3));const kunci=Math.min(1,proses/.25),u=Math.max(0,(proses-.25)/.75);
  inti.rotation.z=lidah.rotation.z=-kunci*Math.PI/2;engsel.rotation.y=u*u*(3-2*u)*2.1;
- zf+=((fokus?1:0)-zf)*Math.min(1,dt*6);if(zf>.002&&akhir){cam.position.lerp(akhir.pos,zf);cam.quaternion.slerp(akhir.q,zf);if(zf>.3)orangTani.visible=false;}
- if(genggam){genggam.visible=mulai&&!fokus;if(orang===3)genggam.position.set(pos.x+Math.sin(hadap)*.32,1.02,pos.z+Math.cos(hadap)*.32);else genggam.position.copy(cam.localToWorld(new T.Vector3(.14,-.24,-.5)));}
+ zf+=((zoomOn?1:0)-zf)*Math.min(1,dt*6);if(zf>.002&&akhir){cam.position.lerp(akhir.pos,zf);cam.quaternion.slerp(akhir.q,zf);if(zf>.3)orangTani.visible=false;}
+ if(genggam){genggam.visible=mulai&&!zoomOn;genggam.tangan.visible=orang===1;if(orang===3){o.updateMatrixWorld();genggam.position.copy(o.localToWorld(new T.Vector3(0,1.13,.42)));genggam.rotation.set(0,o.rotation.y,0);}else{cam.updateMatrixWorld();genggam.position.copy(cam.localToWorld(new T.Vector3(0,-.34,-.65)));genggam.rotation.set(0,yaw,0);}}
+ const injak=Math.floor(fase/Math.PI);if(injak!==langkah){langkah=injak;if(mulai&&gaya>.3)suaraLangkah(pos.z<0&&pos.z>-6&&Math.abs(pos.x)<2.5);}
  renderer.render(sc,cam);}
 const elPenuh=()=>document.fullscreenElement||document.webkitFullscreenElement;
 async function penuh(){const d=document.documentElement,minta=d.requestFullscreen||d.webkitRequestFullscreen;
@@ -2006,7 +2013,7 @@ function tutupPenuh(){try{screen.orientation.unlock();}catch(e){}if(elPenuh())(d
 ['fullscreenchange','webkitfullscreenchange'].forEach(t=>document.addEventListener(t,()=>{$('gPenuh').classList.toggle('on',!!elPenuh());setTimeout(resize,200);}));
 function tampil(){['gStat','gBidik'].forEach(i=>$(i).hidden=!mulai);$('gKeys').hidden=hp;['gJoy','gAksi','gLari','gKam'].forEach(i=>$(i).hidden=!hp||!mulai);$('gMulai').hidden=mulai;}
 function masuk(){if(detail)$('dalam').click();tutupKartu();aktifLama=sim.aktif;sim.aktif=true;if(!sc){bangun();pos={x:0,z:3.2};}aktif=window.gameAktif=true;mulai=false;ui.hidden=false;document.body.classList.add('main-game');tampil();lalu=performance.now();requestAnimationFrame(loop);}
-function keluar(){tutupInfo();zf=0;tutupPenuh();sim.aktif=aktifLama;hentikanDosis();if(sfx)sfx.suspend();aktif=window.gameAktif=false;ui.hidden=true;document.body.classList.remove('main-game');for(const k in tombol)tombol[k]=false;joy.x=joy.y=0;if(document.pointerLockElement)document.exitPointerLock();resize();}
+function keluar(){zoomK=1;cubit=null;tutupInfo();zf=0;tutupPenuh();sim.aktif=aktifLama;hentikanDosis();if(sfx)sfx.suspend();aktif=window.gameAktif=false;ui.hidden=true;document.body.classList.remove('main-game');for(const k in tombol)tombol[k]=false;joy.x=joy.y=0;if(document.pointerLockElement)document.exitPointerLock();resize();}
 const kamera=()=>orang=orang===1?3:1;
 const b=document.createElement('button');b.type='button';b.className='ikon';b.title='Game';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a5 5 0 0 1 4 8c-1.500 2-3.500 0-5-2H8c-1.500 2-3.500 4-5 2a5 5 0 0 1 4-8zM8 9.500v3M6.500 11h3M16 11h.010"/></svg><span>Game</span>';
 $('menu').before(b);b.onclick=()=>{b.blur();masuk();};
@@ -2039,8 +2046,8 @@ function kenali(o,p){let a=null,k=null,diBox=false,diHidro=false;for(let q=o;q;q
  if(y<.06)return null;
  if(x<-.6&&x>-2.4&&z<0)return data('Rak pipa NFT','Pipa tanam miring dengan rangka bambu.');
  if(Math.abs(x)<2.7&&z<.1&&z>-6.1)return data('Rangka greenhouse','Pipa PVC dan bambu berbentuk terowongan, ditutup plastik UV dan jaring.');return null;}
-function tutupInfo(){fokus=null;$('gInfo').hidden=true;}
-function isiInfo(){const f=fokus,I=$('gInfo');I.hidden=false;I.querySelector('b').textContent=f.nama;$('gKet').innerHTML=f.ket+(f.daftar&&f.daftar.length?'<ul>'+f.daftar.map(t=>'<li>'+t+'</li>').join('')+'</ul>':'');$('gAct').hidden=!f.fn;if(f.fn)$('gAct').textContent=f.label();}
+function tutupInfo(){fokus=null;zoomOn=false;$('gInfo').hidden=true;}
+function isiInfo(){const f=fokus,I=$('gInfo');$('gZoom').textContent=zoomOn?'Kembali':'Zoom';I.hidden=false;I.querySelector('b').textContent=f.nama;$('gKet').innerHTML=f.ket+(f.daftar&&f.daftar.length?'<ul>'+f.daftar.map(t=>'<li>'+t+'</li>').join('')+'</ul>':'');$('gAct').hidden=!f.fn;if(f.fn)$('gAct').textContent=f.label();}
 function ketukBenda(x,y){sc.updateMatrixWorld();ray.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),cam);ray.far=14;
  const h=ray.intersectObjects(sc.children,true).find(h=>{const mt=h.object.material;if(!h.object.isMesh||(mt.transparent&&mt.opacity<.4&&!h.object.parent.userData.a))return false;for(let o=h.object;o;o=o.parent)if(!o.visible||o===orangTani)return false;return true;});
  if(!h)return tutupInfo();
@@ -2051,23 +2058,25 @@ function ketukBenda(x,y){sc.updateMatrixWorld();ray.setFromCamera(new T.Vector2(
  const f=S?data(JENIS[S.isi.jenis].nama,S.isi.s>=1?'Sudah jadi. Bisa dipindah ke meja hasil panen.':'Tumbuh '+Math.round(S.isi.s*100)+'%. Nyalakan alat dan pompa agar cepat tumbuh.',A.label,()=>{A.fn();if(bawa)tutupInfo();}):kenali(o,h.point);if(!f)return tutupInfo();
  if(!fokus&&Math.hypot(h.point.x-pos.x,h.point.z-pos.z)>7)return pesan('Dekati dulu');
  const kotakB=new T.Box3();if(f.k)salinan[0].traverse(q=>{if(q.isMesh&&q.userData.k===f.k)kotakB.expandByObject(q);});else if(f.box)kotakB.setFromObject(salinan[0]);
- const pusat=kotakB.isEmpty()?h.point.clone():kotakB.getCenter(new T.Vector3()),uk=kotakB.isEmpty()?.55:kotakB.getSize(new T.Vector3()).length();
+ f.hitung=()=>{ const pusat=kotakB.isEmpty()?h.point.clone():kotakB.getCenter(new T.Vector3()),uk=kotakB.isEmpty()?.55:kotakB.getSize(new T.Vector3()).length();
  const diBox=f.k||f.box,arah=diBox?new T.Vector3(-1,.12,0):new T.Vector3(pos.x,1.6,pos.z).sub(pusat);
  const jarak=Math.min(1.8,Math.max(.35,uk*(cam.aspect<.8?2.4:1.5))),posisi=arah.normalize().multiplyScalar(jarak).add(pusat);
- const kc=new T.PerspectiveCamera();kc.position.copy(posisi);kc.lookAt(pusat.x,pusat.y-jarak*.15,pusat.z);akhir={pos:posisi,q:kc.quaternion.clone()};fokus=f;isiInfo();}
-$('gTutup').onclick=tutupInfo;$('gAct').onclick=()=>{if(!fokus)return;fokus.fn();if(!fokus)return;if(fokus.box)fokus.ket='Ketuk komponen di dalamnya untuk melihat detail.';isiInfo();};
+ const kc=new T.PerspectiveCamera();kc.position.copy(posisi);kc.lookAt(pusat.x,pusat.y+jarak*.12,pusat.z);akhir={pos:posisi,q:kc.quaternion.clone()};};
+ zoomOn=false;fokus=f;isiInfo();}
+$('gTutup').onclick=tutupInfo;$('gZoom').onclick=()=>{if(!fokus)return;zoomOn=!zoomOn;if(zoomOn){zoomK=1;fokus.hitung();}isiInfo();};$('gAct').onclick=()=>{if(!fokus)return;fokus.fn();if(!fokus)return;if(fokus.box)fokus.ket='Ketuk komponen di dalamnya untuk melihat detail.';isiInfo();};
 ui.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.target!==ui||!mulai||geser||e.button)return;geser={id:e.pointerId,x:e.clientX,y:e.clientY,gerak:0};ui.setPointerCapture(e.pointerId);});
 addEventListener('pointermove',e=>{if(!aktif)return;if(geser&&e.pointerId===geser.id){const dx=e.clientX-geser.x,dy=e.clientY-geser.y;geser.gerak+=Math.hypot(dx,dy);lihat(dx,dy,.005);geser.x=e.clientX;geser.y=e.clientY;}
  else if(e.pointerType==='mouse'&&mulai&&e.target===ui){ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);ray.far=12;ui.style.cursor=ray.intersectObjects(bisa,true).length?'pointer':'grab';}});
 ['pointerup','pointercancel'].forEach(t=>addEventListener(t,e=>{if(!geser||e.pointerId!==geser.id)return;if(t==='pointerup'&&geser.gerak<8)ketukBenda(e.clientX,e.clientY);geser=null;}));
+ui.addEventListener('wheel',e=>{if(e.target!==ui)return;e.preventDefault();zoomK=Math.max(.7,Math.min(3,zoomK*(e.deltaY>0?.9:1.1)));},{passive:false});
 const J=$('gJoy'),K=J.firstChild;let jid=null;
 const gerakJoy=e=>{const r=J.getBoundingClientRect();let x=(e.clientX-r.left-60)/45,y=(e.clientY-r.top-60)/45;const l=Math.max(1,Math.hypot(x,y));joy.x=x/l;joy.y=y/l;K.style.transform=`translate(${joy.x*35}px,${joy.y*35}px)`;};
 J.onpointerdown=e=>{if(e.pointerType==='touch')return;jid=e.pointerId;J.setPointerCapture(jid);gerakJoy(e);};J.onpointermove=e=>{if(e.pointerId===jid)gerakJoy(e);};
 let pandang=null;
 const tombolSentuh={gAksi:pakai,gKam:kamera,gLari:()=>{lari=!lari;$('gLari').classList.toggle('on',lari);}};
-ui.addEventListener('touchstart',e=>{for(const t of e.changedTouches){const el=t.target;if(el===J){e.preventDefault();jid=t.identifier;gerakJoy(t);}else if(el.closest&&tombolSentuh[(el.closest('button')||{}).id]){e.preventDefault();tombolSentuh[el.closest('button').id]();}else if(el===ui&&mulai){e.preventDefault();if(!pandang)pandang={id:t.identifier,x:t.clientX,y:t.clientY,g:0};}}},{passive:false});
-ui.addEventListener('touchmove',e=>{if(e.target.closest('#gInfo'))return;e.preventDefault();for(const t of e.changedTouches){if(t.identifier===jid)gerakJoy(t);else if(pandang&&t.identifier===pandang.id){const dx=t.clientX-pandang.x,dy=t.clientY-pandang.y;pandang.g+=Math.hypot(dx,dy);if(!fokus)lihat(dx,dy,.006);pandang.x=t.clientX;pandang.y=t.clientY;}}},{passive:false});
-['touchend','touchcancel'].forEach(n=>ui.addEventListener(n,e=>{for(const t of e.changedTouches){if(t.identifier===jid){jid=null;joy.x=joy.y=0;K.style.transform='';}if(pandang&&t.identifier===pandang.id){if(n==='touchend'&&pandang.g<12)ketukBenda(t.clientX,t.clientY);pandang=null;}}}));
+ui.addEventListener('touchstart',e=>{for(const t of e.changedTouches){const el=t.target;if(el===J){e.preventDefault();jid=t.identifier;gerakJoy(t);}else if(el.closest&&tombolSentuh[(el.closest('button')||{}).id]){e.preventDefault();tombolSentuh[el.closest('button').id]();}else if(el===ui&&mulai){e.preventDefault();if(!pandang)pandang={id:t.identifier,x:t.clientX,y:t.clientY,g:0};else if(!cubit){cubit={id:t.identifier,x:t.clientX,y:t.clientY,g:99};pandang.g=99;}}}},{passive:false});
+ui.addEventListener('touchmove',e=>{if(e.target.closest('#gInfo'))return;e.preventDefault();for(const t of e.changedTouches){if(t.identifier===jid)gerakJoy(t);else if(cubit&&pandang&&(t.identifier===cubit.id||t.identifier===pandang.id)){const a=t.identifier===cubit.id?cubit:pandang,lama=Math.hypot(cubit.x-pandang.x,cubit.y-pandang.y);a.x=t.clientX;a.y=t.clientY;if(lama>10)zoomK=Math.max(.7,Math.min(3,zoomK*Math.hypot(cubit.x-pandang.x,cubit.y-pandang.y)/lama));}else if(pandang&&t.identifier===pandang.id){const dx=t.clientX-pandang.x,dy=t.clientY-pandang.y;pandang.g+=Math.hypot(dx,dy);if(!zoomOn)lihat(dx,dy,.006/zoomK);pandang.x=t.clientX;pandang.y=t.clientY;}}},{passive:false});
+['touchend','touchcancel'].forEach(n=>ui.addEventListener(n,e=>{for(const t of e.changedTouches){if(t.identifier===jid){jid=null;joy.x=joy.y=0;K.style.transform='';}if(cubit&&t.identifier===cubit.id)cubit=null;else if(cubit&&pandang&&t.identifier===pandang.id){pandang=cubit;cubit=null;continue;}if(pandang&&t.identifier===pandang.id){if(n==='touchend'&&pandang.g<12)ketukBenda(t.clientX,t.clientY);pandang=null;}}}));
 J.onpointerup=J.onpointercancel=()=>{jid=null;joy.x=joy.y=0;K.style.transform='';};
 })();
 </script>
