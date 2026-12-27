@@ -1840,13 +1840,13 @@ body.main-game header,body.main-game nav,body.main-game #dasbor,body.main-game #
 #game #gStat,#game #gBidik{display:none!important}
 #game{position:fixed;inset:0;z-index:999;touch-action:none;user-select:none;-webkit-user-select:none;font:14px system-ui,sans-serif;color:#fff}
 #game[hidden],#game [hidden]{display:none!important}
-#game div,#game button{position:absolute;box-sizing:border-box}
+#game div:where(:not(#dasbor,#dasbor *)),#game button:where(:not(#dasbor *)){position:absolute;box-sizing:border-box}
 #game .p{font-size:11px;background:rgba(14,40,26,.82);border-radius:10px;padding:5px 8px;line-height:1.45;pointer-events:none}
 #gStat{left:10px;top:calc(10px + env(safe-area-inset-top,0px))}
 #gTip{left:50%;top:56%;transform:translateX(-50%);white-space:nowrap}
 #gBidik{left:50%;top:50%;width:8px;height:8px;margin:-4px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 3px #000}
 #gKeys{left:10px;bottom:10px;font-size:10px;opacity:.85}
-#game button{border:0;border-radius:12px;background:rgba(14,40,26,.85);color:#fff;font:600 14px system-ui;padding:10px 14px}
+#game button:where(:not(#dasbor *)){border:0;border-radius:12px;background:rgba(14,40,26,.85);color:#fff;font:600 14px system-ui;padding:10px 14px}
 #gPenuh{right:62px;top:calc(10px + env(safe-area-inset-top,0px))}
 #game #gInfo{left:50%;bottom:10px;transform:translateX(-50%);width:min(330px,62vw);max-height:70%;overflow:auto;background:rgba(14,40,26,.9);border-radius:10px;padding:8px 10px;font-size:11px;line-height:1.45}
 #gInfo b{font-size:13px}#gInfo ul{margin:4px 0;padding-left:16px}#game #gInfo button{position:static;font-size:11px;padding:6px 10px;margin:4px 6px 0 0;background:#1d8a4a}
@@ -1867,20 +1867,19 @@ body.main-game header,body.main-game nav,body.main-game #dasbor,body.main-game #
 #gPegang>svg{position:absolute;pointer-events:none}
 #gKiri,#gJempol{left:0;top:0;width:100%;height:100%;overflow:visible}
 #gJempol{z-index:2}
-#game #gTutupHp{right:12px;top:calc(12px + env(safe-area-inset-top,0px));background:#c62828;padding:12px 18px;z-index:4}
+#game #gTutupHp{right:10px;top:calc(10px + env(safe-area-inset-top,0px));width:44px;height:44px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#c62828;z-index:4}
 #game #gLayar{inset:0;border:7px solid #111416;border-radius:30px;background:#eef4f0;color:#10231a;box-shadow:0 0 0 1px #5b6266,0 16px 40px #0008;display:flex;flex-direction:column;overflow:hidden;font-size:calc(var(--t)*.03)}
-#game #gLayar *{position:static;margin:0}
-#gLayar header{background:#0f5f32;color:#fff;padding:1em 1em .7em;display:grid;grid-template-columns:1fr auto}
-#gLayar small{grid-column:1;opacity:.75}
-#game #gLayar header button{grid-column:2;grid-row:1/3;background:#fff3;padding:.2em .7em;font-size:1.3em}
-#gLayar p{padding:.6em 1em;font-weight:600;color:#0d5a2e;background:#d6efdd}
-#gLayar dl{display:grid;grid-template-columns:1fr 1fr;gap:.5em;padding:.6em}
-#gLayar dl div{background:#fff;border-radius:10px;padding:.4em .6em}
-#gLayar dd{font-size:1.7em;font-weight:700}
-#game #gLayar nav{display:grid;grid-template-columns:1fr 1fr;gap:.5em;padding:0 .6em}
-#game #gLayar nav button{font:600 1em system-ui;padding:1em .2em;background:#fff;color:#10231a;border:1px solid #cfe0d4}
-#game #gLayar nav button.on{background:#1d8a4a;color:#fff}
-#game #gLayar button.tekan{transform:scale(.92);filter:brightness(.85)}
+
+body.main-game #gLayar #dasbor{display:block!important}
+#gLayar #dasbor section.hp{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;visibility:visible!important;transition:none!important}
+#gLayar #dasbor .web,#gLayar #dasbor .pilih,#gLayar #dasbor .ubah{display:none!important}
+#gLayar #dasbor .saklar{margin-top:4px;background:#12733c;color:#fff}
+#gLayar .tekan{filter:brightness(.85)}
+@media (min-width:901px) and (pointer:fine){
+ #dasbor section>.isi,#dasbor section>.kepala,#dasbor section>.bar,#dasbor section>header2,#dasbor .web>h3,#kartu>*{zoom:.88}
+ #dasbor .web{width:310px;height:min(420px,62%)}#kartu{width:190px}
+ #game #gInfo{font-size:10px;width:270px}#game #gInfo b{font-size:11.5px}#game #gInfo button{font-size:9.5px;padding:4px 8px}
+ #game #gPegang{--t:min(72vh,440px)}}
 #gKanan{overflow:visible;position:absolute;left:0;top:0;width:min(150px,26vh);pointer-events:none;z-index:3;transition:transform .2s ease-out;filter:drop-shadow(-6px 8px 6px #0006)}
 #gMulai{left:50%;bottom:12%;transform:translateX(-50%);background:#1d8a4a!important;font-size:17px!important;white-space:nowrap}
 </style>
@@ -1896,13 +1895,11 @@ body.main-game header,body.main-game nav,body.main-game #dasbor,body.main-game #
  <div id="gPov" hidden>
   <div id="gPegang">
    <svg id="gKiri" viewBox="0 0 200 377" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M150 184Q206 180 207 172" stroke="#94603d" stroke-width="31"/><path d="M150 184Q206 180 207 172" stroke="#c98d62" stroke-width="27"/><path d="M150 216Q206 212 207 204" stroke="#94603d" stroke-width="31"/><path d="M150 216Q206 212 207 204" stroke="#c98d62" stroke-width="27"/><path d="M150 248Q206 244 207 236" stroke="#94603d" stroke-width="31"/><path d="M150 248Q206 244 207 236" stroke="#c98d62" stroke-width="27"/><path d="M150 280Q206 276 207 268" stroke="#94603d" stroke-width="31"/><path d="M150 280Q206 276 207 268" stroke="#c98d62" stroke-width="27"/></g><path d="M-20 290Q-30 350-48 400L-70 470H80L96 420Q140 380 178 300L150 250H10Z" fill="#c98d62" stroke="#94603d" stroke-width="2"/><path d="M-58 420Q10 405 88 436L60 640H-150Z" fill="#2e7d4f"/><path d="M-58 420Q10 405 88 436" fill="none" stroke="#205c39" stroke-width="12"/></svg>
-   <div id="gLayar"><header><b>Smart Green House</b><small>UNUSIA</small><button data-hp="x" aria-label="Tutup HP">×</button></header>
-    <p data-s="status"></p><dl><div><dt>pH air</dt><dd data-s="ph"></dd></div><div><dt>TDS (ppm)</dt><dd data-s="tds"></dd></div></dl>
-    <nav><button data-hp="daya">Saklar alat</button><button data-hp="pompa">Pompa air</button><button data-hp="0">Nutrisi A</button><button data-hp="1">Nutrisi B</button><button data-hp="2">pH Down</button><button data-hp="auto">Otomatis</button></nav></div>
+   <div id="gLayar"></div>
    <svg id="gJempol" viewBox="0 0 200 377" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M-12 372Q-24 318 14 290" stroke="#94603d" stroke-width="38"/><path d="M-12 372Q-24 318 14 290" stroke="#c98d62" stroke-width="34"/></g><path d="M-29 364Q-36 400-14 404Q10 396 6 368Z" fill="#c98d62"/><ellipse cx="13" cy="291" rx="7" ry="11" transform="rotate(52 13 291)" fill="#e6b594"/></svg>
   </div>
   <svg id="gKanan" viewBox="0 0 180 320" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M42 30L76 150" stroke="#94603d" stroke-width="34"/><path d="M42 30L76 150" stroke="#c98d62" stroke-width="30"/><path d="M108 142L112 176" stroke="#94603d" stroke-width="36"/><path d="M108 142L112 176" stroke="#c98d62" stroke-width="32"/><path d="M136 156L138 188" stroke="#94603d" stroke-width="34"/><path d="M136 156L138 188" stroke="#c98d62" stroke-width="30"/><path d="M158 176L156 204" stroke="#94603d" stroke-width="30"/><path d="M158 176L156 204" stroke="#c98d62" stroke-width="26"/></g><path d="M62 142Q92 130 122 172L168 190Q178 232 156 276L94 290Q70 250 62 212Z" fill="#c98d62"/><g fill="none" stroke-linecap="round"><path d="M80 222Q46 206 46 174" stroke="#94603d" stroke-width="34"/><path d="M80 222Q46 206 46 174" stroke="#c98d62" stroke-width="30"/></g><ellipse cx="42" cy="30" rx="8" ry="12" transform="rotate(-16 42 30)" fill="#e6b594"/><path d="M84 272Q124 250 164 264L230 460H120Z" fill="#2e7d4f"/><path d="M84 272Q124 250 164 264" fill="none" stroke="#205c39" stroke-width="12"/></svg>
-  <button id="gTutupHp" data-hp="x">✕ Tutup HP</button>
+  <button id="gTutupHp" data-hp="x" title="Tutup HP" aria-label="Tutup HP"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
  </div>
  <button id="gMulai">Mulai jadi orangTani</button>
 </div>
@@ -2134,24 +2131,21 @@ ui.addEventListener('touchmove',e=>{if(e.target.closest('#gInfo'))return;e.preve
 ['touchend','touchcancel'].forEach(n=>ui.addEventListener(n,e=>{for(const t of e.changedTouches){if(t.identifier===jid){jid=null;joy.x=joy.y=0;K.style.transform='';}if(cubit&&t.identifier===cubit.id)cubit=null;else if(cubit&&pandang&&t.identifier===pandang.id){pandang=cubit;cubit=null;continue;}if(pandang&&t.identifier===pandang.id){if(n==='touchend'&&pandang.g<12)ketukBenda(t.clientX,t.clientY);pandang=null;}}}));
 J.onpointerup=J.onpointercancel=()=>{jid=null;joy.x=joy.y=0;K.style.transform='';};
 
-// HP petani (POV)
-const pov=$('gPov'),kanan=$('gKanan');let jamHp,sibuk=false,orangLama=3;
+// HP petani (POV): layarnya memakai dashboard mode hidro yang asli
+const pov=$('gPov'),kanan=$('gKanan'),das=$('dasbor'),secHp=das.querySelector('.hp'),tandaDas=document.createComment('dasbor');
+let jamHp,orangLama=3,dasLama;
+const tSaklar=document.createElement('button');tSaklar.type='button';tSaklar.className='saklar';tSaklar.onclick=()=>{toggleSaklar();segarHp();};
 function taruhJari(x,y){const s=kanan.getBoundingClientRect().width/180||.8;kanan.style.transform=`translate(${x-42*s}px,${y-24*s}px)`;}
 function istirahat(){const r=$('gLayar').getBoundingClientRect();taruhJari(Math.min(innerWidth-70,r.right+25),r.top+r.height*.72);}
-function segarHp(){const q=k=>pov.querySelector(`[data-s="${k}"]`);
- q('status').textContent=!nyala?'Alat mati':!sim.pompa?'Pompa air mati':'Alat menyala';q('ph').textContent=sim.ph.toFixed(2);q('tds').textContent=Math.round(sim.tds);
- [['daya',nyala],['pompa',sim.pompa],['auto',sim.otomatis]].forEach(([k,v])=>pov.querySelector(`[data-hp="${k}"]`).classList.toggle('on',!!v));}
+function segarHp(){tSaklar.textContent=nyala?'Saklar alat: nyala':'Saklar alat: mati';}
 function bukaHp(){if(!mulai||!pov.hidden)return;tutupInfo();for(const k in tombol)tombol[k]=false;joy.x=joy.y=0;if(document.pointerLockElement)document.exitPointerLock();
- orangLama=orang;orang=1;pov.hidden=false;segarHp();jamHp=setInterval(segarHp,300);setTimeout(istirahat,320);}
-function tutupHp(){if(pov.hidden)return;pov.hidden=true;clearInterval(jamHp);orang=orangLama;sibuk=false;}
-function tekanHp(btn){if(btn.dataset.hp==='x')return tutupHp();if(sibuk)return;sibuk=true;const r=btn.getBoundingClientRect(),k=btn.dataset.hp;taruhJari(r.left+r.width/2,r.top+r.height/2);
- setTimeout(()=>{btn.classList.add('tekan');klikSaklar();
-  if(k==='x'){btn.classList.remove('tekan');return tutupHp();}
-  if(k==='daya')toggleSaklar();else if(k==='pompa')pompa();else if(k==='auto'){sim.otomatis=!sim.otomatis;if(!sim.otomatis)hentikanDosis();}else takar(+k);segarHp();
-  setTimeout(()=>{btn.classList.remove('tekan');istirahat();sibuk=false;},220);},210);}
-['pointerdown','pointermove','pointerup','mousedown','touchstart','touchmove','touchend','wheel','click'].forEach(n=>pov.addEventListener(n,e=>{e.stopPropagation();
- if(n==='pointerdown'){const btn=e.target.closest('[data-hp]');if(btn)tekanHp(btn);}
- if(n==='click'&&e.detail===0){const btn=e.target.closest('[data-hp]');if(btn)tekanHp(btn);}},{passive:true}));
+ if(!nyala)toggleSaklar();orangLama=orang;orang=1;dasLama={hidden:das.hidden,buka:secHp.classList.contains('buka')};
+ das.before(tandaDas);$('gLayar').appendChild(das);das.hidden=false;secHp.removeAttribute('style');secHp.classList.add('buka');secHp.querySelector('[data-k="status"]').after(tSaklar);
+ segarkan();segarHp();$('game').style.touchAction='auto';pov.hidden=false;jamHp=setInterval(segarHp,300);setTimeout(istirahat,320);}
+function tutupHp(){if(pov.hidden)return;pov.hidden=true;clearInterval(jamHp);tSaklar.remove();secHp.classList.toggle('buka',dasLama.buka);das.hidden=dasLama.hidden;tandaDas.replaceWith(das);$('game').style.touchAction='';orang=orangLama;}
+['pointerdown','pointermove','pointerup','pointercancel','mousedown','touchstart','touchmove','touchend','wheel','click'].forEach(n=>pov.addEventListener(n,e=>{e.stopPropagation();
+ if(n==='pointerdown'){const t=e.target.closest('#gLayar button,#gLayar input');if(t){const r=t.getBoundingClientRect();taruhJari(t.type==='range'?e.clientX:r.left+r.width/2,r.top+r.height/2);t.classList.add('tekan');setTimeout(()=>{t.classList.remove('tekan');if(!pov.hidden)istirahat();},450);}}
+ if(n==='click'&&e.target.closest('[data-hp="x"],[data-x="hp"]'))tutupHp();},{passive:true}));
 $('gHp').onclick=e=>{e.currentTarget.blur();bukaHp();};
 addEventListener('resize',()=>{if(!pov.hidden)istirahat();});
 })();
