@@ -1,0 +1,96 @@
+
+body.main-game header,body.main-game nav,body.main-game #dasbor,body.main-game #kartu,body.main-game #panah{display:none!important}
+#game #gStat,#game #gBidik{display:none!important}
+#game{position:fixed;inset:0;z-index:999;touch-action:none;user-select:none;-webkit-user-select:none;font:14px system-ui,sans-serif;color:#fff}
+#game[hidden],#game [hidden]{display:none!important}
+#game div:where(:not(#dasbor,#dasbor *)),#game button:where(:not(#dasbor *)){position:absolute;box-sizing:border-box}
+#game .p{font-size:11px;background:rgba(14,40,26,.82);border-radius:10px;padding:5px 8px;line-height:1.45;pointer-events:none}
+#gStat{left:10px;top:calc(10px + env(safe-area-inset-top,0px))}
+#gTip{left:50%;top:56%;transform:translateX(-50%);white-space:nowrap}
+#gBidik{left:50%;top:50%;width:8px;height:8px;margin:-4px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 3px #000}
+#gKeys{left:10px;bottom:10px;font-size:10px;opacity:.85}
+#game button:where(:not(#dasbor *)){border:0;border-radius:12px;background:rgba(14,40,26,.85);color:#fff;font:600 14px system-ui;padding:10px 14px}
+#gPenuh{right:62px;top:calc(10px + env(safe-area-inset-top,0px))}
+#game #gInfo{left:50%;bottom:10px;transform:translateX(-50%);width:min(330px,62vw);max-height:70%;overflow:auto;background:rgba(14,40,26,.9);border-radius:10px;padding:8px 10px;font-size:11px;line-height:1.45}
+#gInfo b{font-size:13px}#gInfo ul{margin:4px 0;padding-left:16px}#game #gInfo button{position:static;font-size:11px;padding:6px 10px;margin:4px 6px 0 0;background:#1d8a4a}
+#game button.ik2{width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center}
+#game button.on{background:#1d8a4a}
+#game #gBawa{left:10px;top:calc(10px + env(safe-area-inset-top,0px))}
+#game #gInfo{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;width:min(300px,calc(100vw - 250px));max-height:min(58%,260px)}
+@media (orientation:portrait){#game #gInfo{top:calc(64px + env(safe-area-inset-top,0px));width:min(320px,88vw);max-height:42%}}
+#gKeluar{right:10px;top:calc(10px + env(safe-area-inset-top,0px))}
+#gJoy{left:22px;bottom:30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid #fff}
+#gJoy div{left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:#fff;pointer-events:none}
+#gAksi{right:22px;bottom:40px;width:78px;height:78px;border-radius:50%!important;background:#1d8a4a!important}
+#gLari{right:114px;bottom:30px}#gKam{right:22px;bottom:132px}
+#game #gHp{right:114px;bottom:88px}
+#game #gPov{inset:0;background:rgba(5,20,12,.45);overflow:hidden;z-index:5}
+#game #gPegang{--t:min(78vh,470px);height:var(--t);width:calc(var(--t)*.53);left:calc(50% - var(--t)*.265);bottom:8vh;animation:naik .3s ease-out}
+@keyframes naik{from{transform:translateY(100%)}}
+#gPegang>svg{position:absolute;pointer-events:none}
+#gKiri,#gJempol{left:0;top:0;width:100%;height:100%;overflow:visible}
+#gJempol{z-index:2}
+#game #gTutupHp{right:10px;top:calc(10px + env(safe-area-inset-top,0px));width:44px;height:44px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#c62828;z-index:4}
+#game #gLayar{inset:0;border:7px solid #111416;border-radius:30px;background:#eef4f0;color:#10231a;box-shadow:0 0 0 1px #5b6266,0 16px 40px #0008;display:flex;flex-direction:column;overflow:hidden;font-size:calc(var(--t)*.03)}
+
+body.main-game #gLayar #dasbor{display:block!important}
+#gLayar #dasbor section.hp{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;visibility:visible!important;transition:none!important}
+#gLayar #dasbor .web,#gLayar #dasbor .pilih,#gLayar #dasbor .ubah{display:none!important}
+#gLayar #dasbor .saklar{margin-top:4px;background:#12733c;color:#fff}
+#gLayar .tekan{filter:brightness(.85)}
+@media (min-width:901px) and (pointer:fine){
+ #dasbor section>.isi,#dasbor section>.kepala,#dasbor section>.bar,#dasbor section>header2,#dasbor .web>h3,#kartu>*{zoom:.88}
+ #dasbor .web{width:310px;height:min(420px,62%)}#kartu{width:190px}
+ #game #gInfo{font-size:10px;width:270px}#game #gInfo b{font-size:11.5px}#game #gInfo button{font-size:9.5px;padding:4px 8px}
+ #game #gPegang{--t:min(72vh,440px)}}
+#gKanan{overflow:visible;position:absolute;left:0;top:0;width:min(150px,26vh);pointer-events:none;z-index:3;transition:transform .2s ease-out;filter:drop-shadow(-6px 8px 6px #0006)}
+#game button.pedal{bottom:28px;width:74px;height:74px;border-radius:18px;font:800 15px system-ui;touch-action:none;background:#1d8a4a}
+#game button.pedal.on{filter:brightness(1.45);transform:scale(.94)}
+#game #gGas{right:22px;bottom:110px}#game #gMundur{right:22px;background:#a86412}#game #gPKiri{left:22px;font-size:24px}#game #gPKanan{left:104px;font-size:24px}
+#game #gRem{background:#b3261e;right:186px;height:96px}
+#game.analog #gGas{bottom:28px;height:96px}#game.analog #gMundur{right:104px;height:96px;font-size:12px;padding:0}
+#game #gKendali{right:10px;top:62px;padding:9px 14px;font-weight:700}
+#game #gMobil{left:50%;transform:translateX(-50%);bottom:28px;padding:12px 18px;background:#1d8a4a;font-weight:700;white-space:nowrap}
+#gMulai{left:50%;bottom:12%;transform:translateX(-50%);background:#1d8a4a!important;font-size:17px!important;white-space:nowrap}
+
+/* ===== HP: tombol kecil dan tidak saling menimpa ===== */
+@media (pointer:coarse),(max-width:900px){
+  nav{bottom:calc(6px + env(safe-area-inset-bottom,0px));gap:4px}
+  .utama,#lainnya{gap:4px}
+  button.ikon{width:44px;height:40px;font-size:8.5px;border-radius:8px}
+  button.ikon svg{width:16px;height:16px}
+  nav select{font-size:11px;padding:5px 6px}
+  #panahMenu{width:44px;height:18px}
+  #dasbor section.web,#dasbor section.hp{bottom:86px}
+  #kartu{bottom:86px}
+
+  #game button{font-size:10px!important;padding:0 8px!important;border-radius:10px!important}
+  #game #gKeluar,#game #gPenuh{width:36px;height:36px;top:calc(8px + env(safe-area-inset-top,0px))}
+  #game #gKeluar{right:8px}#game #gPenuh{right:50px}
+  #game #gBawa{left:8px;top:calc(8px + env(safe-area-inset-top,0px));max-width:calc(100vw - 110px)}
+  #game #gKlakson,#game #gLampuM{left:8px!important;width:84px;height:34px}
+  #game #gKlakson{top:calc(52px + env(safe-area-inset-top,0px))!important}
+  #game #gLampuM{top:calc(92px + env(safe-area-inset-top,0px))!important}
+  #game #gKendali{right:8px;top:calc(52px + env(safe-area-inset-top,0px));height:34px}
+  #game #gMobil{top:calc(52px + env(safe-area-inset-top,0px))!important;bottom:auto!important;height:34px;font-size:10px!important}
+  #game #gInfo{top:calc(134px + env(safe-area-inset-top,0px));max-height:30%}
+
+  #game #gJoy{left:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:scale(.8);transform-origin:left bottom}
+  #game #gAksi,#game #gLompat,#game #gJongkok,#game #gLari,#game #gHp,#game #gKam{width:48px!important;height:48px!important;border-radius:50%!important;padding:0!important;top:auto!important}
+  #game #gAksi{right:10px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}
+  #game #gLompat{right:10px!important;bottom:calc(66px + env(safe-area-inset-bottom,0px))!important}
+  #game #gKam{right:10px!important;bottom:calc(120px + env(safe-area-inset-bottom,0px))!important}
+  #game #gJongkok{right:64px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}
+  #game #gLari{right:64px!important;bottom:calc(66px + env(safe-area-inset-bottom,0px))!important}
+  #game #gHp{right:64px!important;bottom:calc(120px + env(safe-area-inset-bottom,0px))!important}
+
+  #game button.pedal{width:52px!important;height:52px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}
+  #game #gPKiri{left:10px}#game #gPKanan{left:68px}
+  #game #gMundur{right:10px!important}
+  #game #gGas{right:10px!important;bottom:calc(70px + env(safe-area-inset-bottom,0px))!important}
+  #game.naik #gKam{bottom:calc(128px + env(safe-area-inset-bottom,0px))!important}
+  #game.analog #gGas{bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}
+  #game.analog #gMundur{right:68px!important;font-size:8px!important;padding:0!important}
+  #game.analog #gRem{right:126px!important}
+  #game.analog #gKam{bottom:calc(70px + env(safe-area-inset-bottom,0px))!important}
+}
