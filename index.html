@@ -1941,10 +1941,58 @@ function buatMeja(){meja(1.75);meja(-1.75);papan('Meja bibit',1.75,.6,1.52);papa
 let teksPesan='',sisaPesan=0;const pesan=s=>{teksPesan=s;sisaPesan=2.5;};
 function tekstur(warna,u){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle=warna;x.fillRect(0,0,128,128);for(let i=0;i<2200;i++){x.fillStyle=`rgba(${i%2?'255,255,255':'0,0,0'},${Math.random()*.22})`;x.fillRect(Math.random()*128,Math.random()*128,2,2);}
  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(u,u);return new T.MeshStandardMaterial({map:t,roughness:.95});}
+// kampus UNUSIA di belakang petani, sekitar 75 m dari greenhouse
+function kampus(){
+ const rata=(w,d,c,x,y,z)=>{const o=pasang(new T.PlaneGeometry(w,d),m(c),x,y,z);o.rotation.x=-Math.PI/2;o.castShadow=false;return o;};
+ rata(240,240,0x7d7a5c,0,-.12,50);
+ // jalan, trotoar, parkiran, halaman
+ rata(5,43,0x4a4d50,0,.02,30.5);[-3.1,3.1].forEach(x=>rata(1.1,43,0xbdb6a8,x,.025,30.5));
+ for(let z=11;z<51;z+=3)rata(.16,1.5,0xf2d45c,0,.05,z);
+ rata(38,21,0x55585b,0,.02,62.5);rata(46,8,0xc9bfa8,0,.03,77);
+ for(let x=-17.5;x<=17.5;x+=3.5)if(Math.abs(x)>3)[55.5,69].forEach(z=>rata(.12,4.6,0xffffff,x,.06,z));
+ // mobil di parkiran
+ [[-15.75,55.5,0xf5f5f5],[-8.75,55.5,0xb3261e],[5.25,55.5,0x2b2d30],[12.25,55.5,0xf5f5f5],[-12.25,69,0x8d99a6],[8.75,69,0x1f4e8c],[15.75,69,0xf5f5f5]].forEach(([x,z,c])=>{
+  kotak(1.9,.65,3.9,c,x,.65,z);kotak(1.75,.6,2.1,c,x,1.27,z+.2);kotak(1.78,.4,1.8,0x22323f,x,1.3,z+.2);
+  [-.92,.92].forEach(a=>[-1.3,1.3].forEach(b=>{pasang(new T.CylinderGeometry(.35,.35,.25,12),m(0x17181a),x+a,.35,z+b).rotation.z=Math.PI/2;}));
+  halang.push([x-1,x+1,z-2,z+2]);});
+ // pohon
+ const gB=new T.CylinderGeometry(.16,.24,2,7),gD=new T.SphereGeometry(1,9,7),mB=m(0x6b4a2b),mD=[m(0x2f7d3a),m(0x3f9142),m(0x25682f)];
+ const pohon=(x,z,i)=>{const s=.85+(i%4)*.12;pasang(gB,mB,x,s,z).scale.setScalar(s);[[0,2.6,1.25],[.5,3.3,.9]].forEach(([a,y,r])=>{const o=pasang(gD,mD[i%3],x+a*s,y*s,z);o.scale.setScalar(r*s);o.castShadow=false;});halang.push([x-.25,x+.25,z-.25,z+.25]);};
+ let n=0;for(let z=13;z<50;z+=4.5)[-5,5,-10,10,-17,17].forEach((x,j)=>{pohon(x+(j>1?(n%3)-1:0),z+(j>1?n%2*1.6:0),n++);});
+ for(let z=12;z<=82;z+=5)[-23,23].forEach(x=>pohon(x,z,n++));
+ for(let x=-44;x<=44;x+=6)pohon(x,97+(n%3),n++);
+ [-36,-30,30,36].forEach(x=>[60,72,84].forEach(z=>pohon(x,z,n++)));
+ // gedung: fasad digambar sesuai foto (satuan piksel foto, 1 px = 5 cm)
+ const f=document.createElement('canvas');f.width=1754;f.height=640;const g=f.getContext('2d');g.scale(2,2);g.translate(-18,-15);
+ const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+ const lancip=(c,x,y,w,h)=>{g.fillStyle=c;g.beginPath();g.moveTo(x,y+h);g.lineTo(x,y+w*.6);g.quadraticCurveTo(x,y+w*.2,x+w/2,y);g.quadraticCurveTo(x+w,y+w*.2,x+w,y+w*.6);g.lineTo(x+w,y+h);g.fill();};
+ const jendela=(x,y)=>{R('#fff',x-17,y-13,34,26);R('#33414e',x-15,y-11,30,22);R('#fff',x-6,y-11,2,22);R('#fff',x+4,y-11,2,22);R('#fff',x-15,y-3,30,2);};
+ R('#dfe3e8',18,15,877,317);R('#3f7d3a',18,50,877,8);
+ [[323,43],[525,43],[136,5],[760,5]].forEach(([x,w])=>R('#7db32b',x,58,w,274));
+ [50,109,175,232,291,605,662,720,792,855].forEach(x=>{R('#f4f5f7',x-25,62,50,270);lancip('#b9c0c9',x-23,86,46,56);lancip('#e9ecef',x-18,93,36,48);[121,175,230,297].forEach(y=>jendela(x,y));});
+ [346,546].forEach(x=>[122,177,231,300].forEach(y=>jendela(x,y)));
+ R('#f4f5f7',366,15,159,317);lancip('#aeb6c0',382,56,124,190);lancip('#dde1e6',391,66,106,180);
+ [415,475].forEach(x=>[122,178,232].forEach(y=>jendela(x,y)));
+ g.fillStyle='#1f8a78';for(let i=0;i<8;i++){g.save();g.translate(445,94);g.rotate(i*Math.PI/4);g.fillRect(-11,-11,22,22);g.restore();}g.fillStyle='#dff3ee';g.beginPath();g.arc(445,94,8,0,7);g.fill();
+ R('#f4f5f7',392,221,106,23);g.fillStyle='#14502f';g.font='700 25px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('UNUSIA',445,233);
+ R('#2b2f33',392,259,106,73);[405,430,458,483].forEach(x=>R('#54606a',x-8,275,15,57));
+ const S=.05,depan=80,fasad=(x0,y0,x1,y1,z)=>{const c=document.createElement('canvas');c.width=(x1-x0)*2;c.height=(y1-y0)*2;c.getContext('2d').drawImage(f,(x0-18)*2,(y0-15)*2,c.width,c.height,0,0,c.width,c.height);
+  const t=new T.CanvasTexture(c);t.anisotropy=8;const o=pasang(new T.PlaneGeometry((x1-x0)*S,(y1-y0)*S),new T.MeshBasicMaterial({map:t}),(445-(x0+x1)/2)*S,(332-(y0+y1)/2)*S,z);o.rotation.y=Math.PI;o.castShadow=false;};
+ // dilihat dari depan (menghadap +z) kiri foto berada di x positif
+ const blok=(x0,x1,y0,d,z)=>kotak((x1-x0)*S,(332-y0)*S,d,0xd5d9de,(445-(x0+x1)/2)*S,(332-y0)*S/2,z+d/2);
+ blok(18,895,50,8,depan);blok(366,525,15,1,depan-.8);
+ fasad(18,50,895,332,depan-.06);fasad(366,15,525,332,depan-.86);
+ // pilar antar jendela, kanopi dan palem
+ [22,80,142,204,262,321,570,633,691,756,824,890].forEach(px=>kotak(.35,13.5,.35,0xf4f5f7,(445-px)*S,6.75,depan-.2));
+ kotak(7,.35,3,0xf4f5f7,0,3.7,depan-2.3);[-3.2,3.2].forEach(x=>{kotak(.35,3.6,.35,0xf4f5f7,x,1.8,depan-3.5);halang.push([x-.2,x+.2,depan-3.7,depan-3.3]);});
+ [-4.6,4.6].forEach(x=>{batang([x,0,depan-3],[x,3.6,depan-3],.15,0x6b4a2b);for(let i=0;i<7;i++){const a=i*.9;batang([x,3.6,depan-3],[x+Math.cos(a)*1.5,3.3,depan-3+Math.sin(a)*1.5],.09,0x2f7d3a);}halang.push([x-.2,x+.2,depan-3.2,depan-2.8]);});
+ halang.push([-22.2,22.2,depan-.9,depan+8]);
+}
 function bangun(){
- sc=new T.Scene();sc.background=new T.Color(0xdde8ee);sc.fog=new T.Fog(0xdde8ee,18,45);
+ sc=new T.Scene();sc.background=new T.Color(0xdde8ee);sc.fog=new T.Fog(0xdde8ee,35,190);
  sc.add(new T.HemisphereLight(0xffffff,0x6b6455,.8));const s=new T.DirectionalLight(0xfff6e5,.6);s.position.set(4,10,6);s.castShadow=true;s.shadow.mapSize.set(1024,1024);Object.assign(s.shadow.camera,{left:-9,right:9,top:9,bottom:-9});sc.add(s);
- cam=new T.PerspectiveCamera(65,1,.05,80);
+ cam=new T.PerspectiveCamera(65,1,.05,260);
+ kampus();
  kotak(40,.1,40,0x6f6654,0,-.05,0).material=tekstur('#6f6654',30);kotak(4.9,.02,6.2,0x8d8478,0,.01,-3).material=tekstur('#8d8478',6);kotak(3.2,.03,12,0xbdb6a8,5.6,.015,0);
  for(let i=0;i<450;i++)bola(.02+Math.random()*.02,[0x9a9286,0x6e675c,0xb3ab9d][i%3],(Math.random()-.5)*1.2,.02,2-Math.random()*8).castShadow=false;
  // rangka terowongan: pipa PVC dan bambu
@@ -2024,7 +2072,7 @@ function loop(t){if(!aktif)return;requestAnimationFrame(loop);const dt=Math.min(
  let maju=(tombol.KeyW||tombol.ArrowUp?1:0)-(tombol.KeyS||tombol.ArrowDown?1:0)-joy.y,sam=(tombol.KeyD||tombol.ArrowRight?1:0)-(tombol.KeyA||tombol.ArrowLeft?1:0)+joy.x;
  const pj=Math.max(1,Math.hypot(maju,sam)),v=(lari||tombol.ShiftLeft||tombol.ShiftRight?3.2:1.7)*dt/pj,jalan=mulai&&(maju||sam);
  if(jalan&&fokus)tutupInfo();
- if(jalan){const dx=(-Math.sin(yaw)*maju+Math.cos(yaw)*sam)*v,dz=(-Math.cos(yaw)*maju-Math.sin(yaw)*sam)*v;if(!kena(pos.x+dx,pos.z))pos.x=Math.max(-8,Math.min(8,pos.x+dx));if(!kena(pos.x,pos.z+dz))pos.z=Math.max(-10,Math.min(9,pos.z+dz));}
+ if(jalan){const dx=(-Math.sin(yaw)*maju+Math.cos(yaw)*sam)*v,dz=(-Math.cos(yaw)*maju-Math.sin(yaw)*sam)*v;if(!kena(pos.x+dx,pos.z))pos.x=Math.max(pos.z>9?-24:-8,Math.min(pos.z>9?24:8,pos.x+dx));if(!kena(pos.x,pos.z+dz))pos.z=Math.max(Math.abs(pos.x)>8?9.05:-10,Math.min(84,pos.z+dz));}
  sudut=Math.max(0,Math.min(2.4,sudut+(buka?2.5:-2.5)*dt));pintu.rotation.y=sudut;
  const o=orangTani,k=Math.min(1,dt*8);gaya+=((jalan?Math.min(1,v/dt/1.7):0)-gaya)*k;fase+=dt*gaya*(lari||tombol.ShiftLeft||tombol.ShiftRight?7:8);
  if(jalan){const tuju=yaw+Math.atan2(sam,-maju);hadap+=Math.atan2(Math.sin(tuju-hadap),Math.cos(tuju-hadap))*k;}
